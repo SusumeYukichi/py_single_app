@@ -1,5 +1,6 @@
 import sqlite3
 import sys
+from datetime import date
 from pathlib import Path
 
 """
@@ -14,10 +15,8 @@ python3 app_05.py db.sqlite db.txt
 # 区切線
 line_obj = "=" * 30
 
-
-# ========================================
-# データベース操作に関するコード
-# ========================================
+# 入力日 YYYY-MM-DD
+print(f"{line_obj}\n用語入力日\n{date.today()}\n{line_obj}")
 
 # ファイルパス定義
 dir_path = Path(__file__).parent
@@ -34,9 +33,19 @@ conn = sqlite3.connect(
 # テーブル定義
 create_table_sql = """
     CREATE TABLE IF NOT EXISTS my_words
-    (name TEXT NOT NULL UNIQUE)
+    (
+        date TEXT,
+        name TEXT NOT NULL UNIQUE,
+        jp TEXT,
+        info TEXT
+    )
     STRICT;
 """
+
+
+# ========================================
+# データベース操作に関するコード
+# ========================================
 
 
 # テーブル生成
@@ -47,11 +56,16 @@ def db_create(name):
 
 # 用語登録
 def db_insert(name):
+    word_list = [
+        ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
+        ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
+        ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
+    ]
     try:
-        conn.execute('INSERT INTO my_words VALUES ("python3")')
-        conn.execute('INSERT INTO my_words VALUES ("公開")')
-        conn.execute('INSERT INTO my_words VALUES ("アプリ開発")')
-        conn.execute('INSERT INTO my_words VALUES ("Github")')
+        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[0])
+        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[1])
+        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[2])
+
     except sqlite3.IntegrityError:
         print(f"{line_obj}\n既に用語は登録済です.\n{line_obj}")
 
@@ -61,9 +75,10 @@ def db_insert(name):
 # 用語検索開始
 def db_search(name):
     my_obj = """
-        SELECT name FROM my_words;
+        SELECT * FROM my_words;
     """
     search_obj = conn.execute(my_obj).fetchall()
+    print(search_obj)
     print(f"{line_obj}\n{name}\n{line_obj}")
 
     return search_obj
@@ -85,12 +100,19 @@ def get_db_obj():
 # 検索用語のnew_list 格納
 def get_new_list(name):
     new_list = []
+    i = 0
     print(f"{line_obj}\n{name}\n{line_obj}")
     search_obj = get_db_obj()
     for obj in search_obj:
-        new_list.append(obj[0])
-        print(f"{obj} 用語取得完了")
-
+        i = i + 1
+        new_list.append(f"{line_obj}ブラウザ検索{line_obj}")
+        new_list.append(f"両方該当:\n{obj[1]} OR {obj[2]}")
+        new_list.append(f"どちらか一方または両方:\n{obj[1]} AND {obj[2]}")
+        new_list.append(f"PDF検索:\n{obj[2]} filetype:pdf")
+        new_list.append(f"{line_obj}動画検索{line_obj}")
+        new_list.append(f"動画検索-1:\n【初心者向け】{obj[2]}")
+        new_list.append(f"動画検索-2:\n【要約】{obj[2]}")
+        print(f"{i}. {obj[1]} {obj[2]}")
     return new_list
 
 
