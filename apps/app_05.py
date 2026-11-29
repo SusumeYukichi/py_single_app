@@ -105,13 +105,12 @@ def get_new_list(name):
     search_obj = get_db_obj()
     for obj in search_obj:
         i = i + 1
-        new_list.append(f"{line_obj}ブラウザ検索{line_obj}")
-        new_list.append(f"両方該当:\n{obj[1]} OR {obj[2]}")
-        new_list.append(f"どちらか一方または両方:\n{obj[1]} AND {obj[2]}")
+        new_list.append(f"{line_obj}Google 検索{line_obj}")
+        new_list.append(f'完全一致:\n"{obj[1]}" "{obj[2]}"')
         new_list.append(f"PDF検索:\n{obj[2]} filetype:pdf")
-        new_list.append(f"{line_obj}動画検索{line_obj}")
-        new_list.append(f"動画検索-1:\n【初心者向け】{obj[2]}")
-        new_list.append(f"動画検索-2:\n【要約】{obj[2]}")
+        new_list.append(f"{line_obj}Youtube 検索{line_obj}")
+        new_list.append(f"動画タイトル候補-1:\n【初心者向け】{obj[2]}")
+        new_list.append(f"動画タイトル候補-2:\n【要約】{obj[2]}")
         print(f"{i}. {obj[1]} {obj[2]}")
     return new_list
 
