@@ -15,20 +15,30 @@ python3 app_05.py db.sqlite db.txt
 # 区切線
 line_obj = "=" * 30
 
-# 入力日 YYYY-MM-DD
-print(f"{line_obj}\n用語入力日\n{date.today()}\n{line_obj}")
-
-# ファイルパス定義
-dir_path = Path(__file__).parent
-db_path = dir_path / sys.argv[1]
-output_path = dir_path / sys.argv[2]
+# 登録日 YYYY-MM-DD
+print(f"{line_obj}\n用語の登録日\n{date.today()}\n{line_obj}")
 
 
-# Connection_objの取得
-conn = sqlite3.connect(
-    db_path,
-    isolation_level=None,
-)
+# ファイルパス 取得 (読込先・出力先)
+def get_path():
+    dir_path = Path(__file__).parent
+    if sys.argv[1] == "db.sqlite":
+        db_path = dir_path / sys.argv[1]
+    else:
+        print("読込先の引数を設定してください")
+        sys.exit("プログラムを終了します")
+    if sys.argv[2] == "db.txt":
+        save_path = dir_path / sys.argv[2]
+    else:
+        print("出力先の引数を設定してください")
+        sys.exit("プログラムを終了します")
+
+    return db_path, save_path
+
+
+# ========================================
+# テーブル生成に関するコード
+# ========================================
 
 # テーブル定義
 create_table_sql = """
@@ -43,19 +53,24 @@ create_table_sql = """
 """
 
 
+# Connection_objの取得
+def get_Connection_obj(db_path):
+    conn = sqlite3.connect(db_path, isolation_level=None)
+    return conn
+
+
+# テーブル生成
+def db_create(conn):
+    conn.execute(create_table_sql)
+
+
 # ========================================
 # データベース操作に関するコード
 # ========================================
 
 
-# テーブル生成
-def db_create(name):
-    conn.execute(create_table_sql)
-    print(f"{line_obj}\n{name}\n{line_obj}")
-
-
 # 用語登録
-def db_insert(name):
+def db_insert(conn):
     word_list = [
         ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
         ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
@@ -69,40 +84,35 @@ def db_insert(name):
     except sqlite3.IntegrityError:
         print(f"{line_obj}\n既に用語は登録済です.\n{line_obj}")
 
-    print(f"{line_obj}\n{name}\n{line_obj}")
-
 
 # 用語検索開始
-def db_search(name):
+def db_search(conn):
     my_obj = """
         SELECT * FROM my_words;
     """
     search_obj = conn.execute(my_obj).fetchall()
-    print(search_obj)
-    print(f"{line_obj}\n{name}\n{line_obj}")
 
     return search_obj
 
 
-# データベース操作
-def get_db_obj():
-    db_create("<1>:データベース接続完了")
-    db_insert("<2>:用語登録完了")
-    search_obj = db_search("<3>:用語検索完了")
+# データベース操作関数集約
+def get_db_obj(conn):
+    db_create(conn)
+    db_insert(conn)
+    search_obj = db_search(conn)
     return search_obj
 
 
 # ========================================
-# 検索用語リスト格納と改行処理に関するコード
+# 検索用語 リスト生成
 # ========================================
 
 
-# 検索用語のnew_list 格納
-def get_new_list(name):
+def get_new_list(search_obj):
     new_list = []
+    date_obj = date.today()
+    new_list.append(f"<用語検索日>\n{date_obj.strftime('%Y/%m/%d')}")
     i = 0
-    print(f"{line_obj}\n{name}\n{line_obj}")
-    search_obj = get_db_obj()
     for obj in search_obj:
         i = i + 1
         new_list.append(f"{line_obj}Google 検索{line_obj}")
@@ -120,28 +130,38 @@ def get_new_list(name):
 # ========================================
 
 
+def get_save_obj(search_obj):
+    new_list = get_new_list(search_obj)
+    save_obj = "\n".join(new_list)
+    return save_obj
+
+
 # 保存処理の選択 数値入力
-def write_file(save_obj, name):
-    print("保存開始したい場合は1を入力してください")
+def write_file(save_obj, save_path):
+    print("ファイル出力を開始したい場合は1を入力してください")
     task = input(">")
     if task == "1":
-        with open(output_path, "w", encoding="utf-8") as file:
+        print("ファイル出力開始.")
+        with open(save_path, "w", encoding="utf-8") as file:
             file.write(save_obj)
-            print(f"{line_obj}\n{name}\n{line_obj}")
-
     else:
-        print("保存処理がキャンセルされました.")
-        conn.close()
+        print("ファイル出力処理がキャンセルされました.")
+
+
+def db_close():
+    print(f"{line_obj}\nデータベース接続終了\n{line_obj}")
+    sys.exit("プログラム終了")
 
 
 # 全機能の関数化
 def main():
-    new_list = get_new_list("<4>:用語取得処理開始")
-    save_obj = "\n".join(new_list)
-    write_file(save_obj, "<5>:ファイル保存完了")
+    db_path, save_path = get_path()
+    conn = get_Connection_obj(db_path)
+    search_obj = get_db_obj(conn)
+    save_obj = get_save_obj(search_obj)
+    write_file(save_obj, save_path)
     conn.close()
-    print(f"{line_obj}\n<6>:データベース接続終了\n{line_obj}")
-    sys.exit("プログラム終了")
+    db_close()
 
 
 # ========================================
