@@ -121,7 +121,7 @@ def get_new_list(name):
 
 
 # 保存処理の選択 数値入力
-def get_write(save_obj, name):
+def write_file(save_obj, name):
     print("保存開始したい場合は1を入力してください")
     task = input(">")
     if task == "1":
@@ -138,7 +138,7 @@ def get_write(save_obj, name):
 def main():
     new_list = get_new_list("<4>:用語取得処理開始")
     save_obj = "\n".join(new_list)
-    get_write(save_obj, "<5>:ファイル保存完了")
+    write_file(save_obj, "<5>:ファイル保存完了")
     conn.close()
     print(f"{line_obj}\n<6>:データベース接続終了\n{line_obj}")
     sys.exit("プログラム終了")
