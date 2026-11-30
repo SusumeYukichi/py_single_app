@@ -85,7 +85,8 @@ def get_save_obj():
 def main():
     save_obj = get_save_obj()
     pyperclip.copy(save_obj)
-    print(f"{line_obj}\n<下記のテキスト貼付可能>\n{save_obj}\n{line_obj}")
+    print(f"<下記貼付可能> <合計文字数 {len(save_obj)}>\n{line_obj}")
+    print(f"{save_obj}")
 
 
 # ========================================
