@@ -18,7 +18,7 @@ print(line_obj)
 
 
 # ファイルパス 取得 (読込先・出力先)
-def get_file_path():
+def get_path():
     dir_path = Path(__file__).parent
     if sys.argv[1] == "sample.txt":
         file_path = dir_path / sys.argv[1]
@@ -78,7 +78,7 @@ def get_new_obj(new_list):
 
 
 # ファイル出力
-def get_write(save_obj, save_path, name):
+def write_file(save_obj, save_path, name):
     with open(save_path, "w", encoding="utf-8") as file:
         file.write(save_obj)
         print(save_obj)
@@ -87,12 +87,12 @@ def get_write(save_obj, save_path, name):
 
 # 機能の集約
 def get_save_obj():
-    file_path, save_path = get_file_path()
+    file_path, save_path = get_path()
     read_obj = read_file(file_path, "<ファイル読込>")
     list_obj = get_list_obj(read_obj)
     new_list = get_new_list(list_obj, "<改行 記号整形処理>")
     save_obj = get_new_obj(new_list)
-    get_write(save_obj, save_path, "<ファイル出力処理>")
+    write_file(save_obj, save_path, "<ファイル出力処理>")
 
 
 def main():
