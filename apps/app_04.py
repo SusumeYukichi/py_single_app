@@ -1,8 +1,13 @@
 import sys
 import webbrowser
+from datetime import date
 
 # 区切線
 line_obj = "=" * 30
+
+# プログラム実行日 YYYY/MM/DD
+date_obj = date.today()
+print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
 # new_list
 new_list = []
@@ -82,7 +87,7 @@ def get_new_obj(new_list):
 
 # 記事見出し取得の関数集約
 def get_head_obj(name):
-    input_obj = get_input_obj("1月1日 例:0101")
+    input_obj = get_input_obj("例:0101")
     first_head, head_list = get_first_head(input_obj, "2026")
     new_list = get_new_list(first_head, head_list)
     head_obj = get_new_obj(new_list)
