@@ -14,6 +14,9 @@ python3 app_06.py day_task.txt
 # 区切線
 line_obj = "=" * 30
 
+# プログラム実行日 YYYY/MM/DD
+date_obj = date.today()
+print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
 print(line_obj)
 print("<プログラム開始>")
@@ -98,9 +101,9 @@ def write_common_task(save_obj, today_obj, save_path):
 # 共通タスク取得　関数集約
 def get_common_task():
     save_obj, save_path = save_common_list()
-    today_obj = str(date.today())
+    today_obj = f"{date_obj.strftime('%Y/%m/%d')}"
     write_common_task(save_obj, today_obj, save_path)
-    print(f"{line_obj}\n<ファイル出力処理完了>\n{line_obj}")
+    print(f"{line_obj}\n<共通タスク ファイル出力処理完了>\n{line_obj}")
 
 
 # ========================================
@@ -147,7 +150,7 @@ def save_create_list(create_list):
 def write_create_task(save_obj, save_path):
     with open(save_path, "a", encoding="utf-8") as file:
         file.write(line_obj + "\n" + "追加タスク:" + "\n" + save_obj)
-        print(f"{line_obj}\n<ファイル追記処理完了>\n{line_obj}")
+        print(f"{line_obj}\n<追加タスク ファイル追記 処理完了>\n{line_obj}")
 
 
 # 新規タスク追加処理　関数集約
