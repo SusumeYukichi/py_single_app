@@ -12,20 +12,20 @@ print(line_obj)
 
 
 # オブジェクト取得
-def get_obj():
-    p_obj = pyperclip.paste()
-    if p_obj == "":
+def get_paste_obj():
+    paste_obj = pyperclip.paste()
+    if paste_obj == "":
         print(f"{line_obj}\nテキストの選択が必要です\n{line_obj}")
         sys.exit("プログラムを終了します")
     else:
-        print(f"{line_obj}\n<選択完了>\n{p_obj}\n{line_obj}")
+        print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
 
-    return p_obj
+    return paste_obj
 
 
 # オブジェクトのlist型変換
-def get_list_obj(p_obj):
-    list_obj = p_obj.split("\n")
+def get_list_obj(paste_obj):
+    list_obj = paste_obj.split("\n")
     return list_obj
 
 
@@ -82,21 +82,21 @@ def get_it_obj(name, match_obj):
 
 
 # 機能の集約
-def get_re_obj():
-    p_obj = get_obj()
-    list_obj = get_list_obj(p_obj)
+def get_save_obj():
+    paste_obj = get_paste_obj()
+    list_obj = get_list_obj(paste_obj)
     new_list = get_new_list("<記号整形処理>", list_obj)
     search_obj = get_new_obj(new_list)
     match_obj = get_match_obj("<検索該当>", search_obj)
-    it_obj = get_it_obj("<IT用語化>", match_obj)
+    save_obj = get_it_obj("<IT用語化>", match_obj)
 
-    return it_obj
+    return save_obj
 
 
 def main():
-    it_obj = get_re_obj()
-    print(f"{line_obj}\n<下記のテキスト貼付可能>\n{it_obj}\n{line_obj}")
-    pyperclip.copy(it_obj)
+    save_obj = get_save_obj()
+    print(f"{line_obj}\n<下記のテキスト貼付可能>\n{save_obj}\n{line_obj}")
+    pyperclip.copy(save_obj)
 
 
 # ========================================
