@@ -1,7 +1,12 @@
 import sys
+from datetime import date
 
 # 区切線
 line_obj = "=" * 30
+
+# プログラム実行日 YYYY/MM/DD
+date_obj = date.today()
+print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
 # 分析用語リスト
 analysis_list = [
