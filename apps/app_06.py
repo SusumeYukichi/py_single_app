@@ -72,7 +72,7 @@ def get_new_list():
 
 
 # 出力先パス取得
-def get_path_obj():
+def get_path():
     file_obj = Path(__file__)
     directory = file_obj.parent
     output_path = directory / sys.argv[1]
@@ -127,8 +127,8 @@ def get_new_task(name, new_list):
 
 
 # タスク保存
-def write_task(save_obj):
-    save_path = get_path_obj()
+def write_file(save_obj):
+    save_path = get_path()
     with open(save_path, "w", encoding="utf-8") as file:
         file.write(save_obj)
 
@@ -138,7 +138,7 @@ def main():
     get_common_task("共通タスク", new_list)
     get_new_task("追加タスク", new_list)
     save_obj = "\n".join(new_list)
-    write_task(save_obj)
+    write_file(save_obj)
 
 
 # ========================================
