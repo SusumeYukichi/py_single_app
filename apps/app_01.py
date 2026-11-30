@@ -11,39 +11,39 @@ print(line_obj)
 
 
 # オブジェクト取得
-def get_obj():
-    p_obj = pyperclip.paste()
-    if p_obj == "":
+def get_paste_obj():
+    paste_obj = pyperclip.paste()
+    if paste_obj == "":
         print(f"{line_obj}\nテキストの選択が必要です\n{line_obj}")
         sys.exit("プログラムを終了します")
     else:
-        print(f"{line_obj}\n<選択完了>\n{p_obj}\n{line_obj}")
+        print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
 
-    return p_obj
+    return paste_obj
 
 
 # オブジェクトの文字数検証
-def get_count_obj(p_obj, first_text, second_text, other_text):
+def get_count_obj(paste_obj, first_text, second_text, other_text):
 
-    if len(p_obj) >= 400:
+    if len(paste_obj) >= 400:
         print(f"{line_obj}\n{first_text}\n400 {second_text}です.\n{line_obj}")
-    elif len(p_obj) >= 200:
+    elif len(paste_obj) >= 200:
         print(f"{line_obj}\n{first_text}\n200 {second_text}です.\n{line_obj}")
-    elif len(p_obj) >= 100:
+    elif len(paste_obj) >= 100:
         print(f"{line_obj}\n{first_text}\n100 {second_text}です.\n{line_obj}")
-    elif len(p_obj) >= 50:
+    elif len(paste_obj) >= 50:
         print(f"{line_obj}\n{first_text}\n50 {second_text}です.\n{line_obj}")
-    elif len(p_obj) >= 20:
+    elif len(paste_obj) >= 20:
         print(f"{line_obj}\n{first_text}\n20 {second_text}です.\n{line_obj}")
-    elif len(p_obj) >= 10:
+    elif len(paste_obj) >= 10:
         print(f"{line_obj}\n{first_text}\n10 {second_text}です.\n{line_obj}")
     else:
         print(f"{line_obj}\n{first_text}\n10 {other_text}です.\n{line_obj}")
 
 
 # オブジェクトのlist型変換
-def get_list_obj(p_obj):
-    list_obj = p_obj.split("\n")
+def get_list_obj(paste_obj):
+    list_obj = paste_obj.split("\n")
     return list_obj
 
 
@@ -73,9 +73,9 @@ def get_new_obj(new_list):
 
 # 機能の集約
 def get_save_obj():
-    p_obj = get_obj()
-    get_count_obj(p_obj, "<選択範囲>", "<字以上>", "<字未満>")
-    list_obj = get_list_obj(p_obj)
+    paste_obj = get_paste_obj()
+    get_count_obj(paste_obj, "<選択範囲>", "<字以上>", "<字未満>")
+    list_obj = get_list_obj(paste_obj)
     new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
 
