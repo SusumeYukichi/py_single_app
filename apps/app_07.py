@@ -1,5 +1,6 @@
 import sys
 from datetime import date
+from pprint import pprint
 
 # 区切線
 line_obj = "=" * 30
@@ -8,24 +9,10 @@ line_obj = "=" * 30
 date_obj = date.today()
 print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
-# 分析用語リスト
-analysis_list = [
-    "倍増",
-    "増加",
-    "微増",
-    "同値",
-    "横ばい",
-    "減少",
-    "半減",
-    "急落",
-]
 
-# 記事関連用語リスト
-item_list = [
-    "統一された見出し・サムネイル・#タグ設定",
-    "投稿日・投稿時間・投稿頻度の見直し",
-    "人気・急上昇などアルゴリズムの表示・非表示",
-]
+# ========================================
+# 指標値の入力に関するコード
+# ========================================
 
 # <指標> <インプレッション> (投稿記事表示回数を想定)
 imp = "<インプレッション>"
@@ -34,20 +21,20 @@ pag = "<ページビュー>"
 
 
 # 指標値の入力
-def get_input_obj():
+def get_input_obj(index):
     try:
-        print("<当日値>を入力してください>")
-        t_d = input(">")
-        if not t_d.isdecimal():
+        print(f"{index} <当日値>を入力してください>")
+        today_index = input(">")
+        if not today_index.isdecimal():
             raise ValueError("入力値は自然数でなければならない")
 
-        print("<前日値>を入力してください>")
-        y_d = input(">")
-        if not y_d.isdecimal():
+        print(f"{index} <前日値>を入力してください>")
+        previous_index = input(">")
+        if not previous_index.isdecimal():
             raise ValueError("入力値は自然数でなければならない")
 
         # アンパック代入
-        t_d, y_d = int(t_d), int(y_d)
+        today_index, previous_index = int(today_index), int(previous_index)
 
     # 例外処理
     except KeyboardInterrupt as e:
@@ -58,98 +45,123 @@ def get_input_obj():
         print(f"エラー:{e}")
         sys.exit("プログラムを終了します")
 
-    return t_d, y_d
+    return today_index, previous_index
 
 
 # 前日比 (当日/前日)
-def get_ratio(index, t_d, y_d):
+def get_ratio(today_index, previous_index):
     try:
-        ratio_obj = t_d / y_d
         # 小数第2位まで表示
-        result = round(ratio_obj, 2)
-        print(f"{line_obj}\n{index} <前日比> {result} 倍")
+        ratio_obj = round((today_index / previous_index), 2)
+
     # 例外処理 <ゼロ除算>
     except ZeroDivisionError as e:
         print(f"エラー:{e}")
         sys.exit("プログラムを終了します")
 
+    return ratio_obj
+
 
 # 差分 (当日-前日)
-def get_subtract(index, t_d, y_d):
-    result = t_d - y_d
+def get_subtract(today_index, previous_index):
+    subtract_obj = today_index - previous_index
 
-    if result >= 1:
+    if subtract_obj >= 1:
         print("<差分はプラス.>")
-    elif result == 0:
+    elif subtract_obj == 0:
         print("<差分は同値で変化なし>")
-    elif result <= -1:
+    elif subtract_obj <= -1:
         print("<差分はマイナス>")
 
-    print(f"{index} <前日差分値> {abs(result)} 回")
+    return subtract_obj
 
 
 # インプレッション集計
-def get_first_index():
-    print(f"{line_obj}\n{imp} 実行開始\n{line_obj}")
-    t_d, y_d = get_input_obj()
-    get_ratio(imp, t_d, y_d)
-    get_subtract(imp, t_d, y_d)
+def get_imp(today_index, previous_index):
+    ratio_obj = get_ratio(today_index, previous_index)
+    print(f"{line_obj}\n{imp} <前日比> {ratio_obj} 倍")
+    print(line_obj)
+    subtract_obj = get_subtract(today_index, previous_index)
+    print(f"{imp} <前日差分値> {abs(subtract_obj)} 回")
 
 
 # ページビュー集計
-def get_second_index():
-    print(f"{line_obj}\n{pag} 実行開始\n{line_obj}")
-    t_d, y_d = get_input_obj()
-    get_ratio(pag, t_d, y_d)
-    get_subtract(pag, t_d, y_d)
+def get_pag(today_index, previous_index):
+    ratio_obj = get_ratio(today_index, previous_index)
+    print(f"{line_obj}\n{pag} <前日比> {ratio_obj} 倍")
+    print(line_obj)
+    subtract_obj = get_subtract(today_index, previous_index)
+    print(f"{pag} <前日差分値> {abs(subtract_obj)} 回")
 
 
 # 指標集計の関数集約
-def get_index_obj():
-    get_first_index()
-    get_second_index()
+def get_index():
+    today_index, previous_index = get_input_obj(imp)
+    get_imp(today_index, previous_index)
+    print(line_obj)
+    today_index, previous_index = get_input_obj(pag)
+    get_pag(today_index, previous_index)
+    print(line_obj)
 
 
 # ========================================
-# 分析用語入出力に関するコード
+# 指標結果の分析に関するコード
 # ========================================
+
+# 分析用語リスト
+analysis_list = [
+    [
+        "倍増",
+        "増加",
+        "微増",
+    ],
+    [
+        "同値",
+        "横ばい",
+    ],
+    [
+        "減少",
+        "半減",
+        "急落",
+    ],
+    [
+        "見出し・サムネイル・#タグ",
+        "投稿日・投稿時間",
+        "投稿頻度",
+        "人気・急上昇などの集計アルゴリズム",
+    ],
+]
 
 
 # 分析用語入力
-def get_analysis(index):
+def get_analysis():
+    print("<分析用語リスト>")
+    pprint(analysis_list)
     try:
-        print(f"{line_obj}\n{index} <分析開始>")
-        print("当てはまる<分析用語>を選択してください")
-        analysis_obj = str(input(">"))
-
-        print(f"{line_obj}\n{index} <主な要因分析開始>")
-        print("当てはまる<主な要因>を自由に記載してください")
-        item_obj = str(input(">"))
+        print(f"{imp, pag} <指標結果の要因>を記載してください")
+        analysis_obj = input(">")
+        print(f"{line_obj}\n<主な要因> {imp, pag}\n{analysis_obj}")
 
     except KeyboardInterrupt:
         print("入力がキャンセルされました")
         sys.exit("プログラムを終了します")
 
-    print(f"{line_obj}\n{index} <結果分析>\n{analysis_obj}と考えられる.")
-    print(f"{line_obj}\n{index} <主な要因>\n{item_obj}が考えられる.")
-
-
-# 分析用語入出力の関数集約
-def get_index_analysis():
-    get_analysis(imp)
-    get_analysis(pag)
-
 
 def main():
-    print(f"{line_obj}\n<分析用語リスト>")
-    print(analysis_list)
-    print(f"{line_obj}\n<用語リスト>")
-    print(item_list)
-    get_index_obj()
-    get_index_analysis()
-    print(f"{line_obj}\n<すべて実行完了>\n{line_obj}")
+    get_index()
+    print(f"{line_obj}\n<指標集計完了>\n{line_obj}")
+    get_analysis()
+    print(f"{line_obj}\n<集計・分析 すべて完了>\n{line_obj}")
 
 
 # ========================================
 # プログラム実行
 main()
+
+# ======================================
+# テキストサンプル-1
+# ======================================
+"""
+倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.
+急落したのは見出し・サムネイル・#タグのばらつきが考えられる.
+"""
