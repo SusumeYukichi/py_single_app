@@ -63,20 +63,20 @@ except IndexError as e:
     sys.exit("プログラムを終了します.")
 
 
-# new_list 生成
-def get_new_list():
-    new_list = []
-    new_list.append(f"<設定日>\n{date_obj.strftime('%Y/%m/%d')}")
-    new_list.append("<共通タスク>")
-    return new_list
-
-
 # 出力先パス取得
 def get_path():
     file_obj = Path(__file__)
     directory = file_obj.parent
     output_path = directory / sys.argv[1]
     return output_path
+
+
+# new_list 生成
+def get_new_list():
+    new_list = []
+    new_list.append(f"<設定日>\n{date_obj.strftime('%Y/%m/%d')}")
+    new_list.append("<共通タスク>")
+    return new_list
 
 
 # 共通タスク　保存オブジェクト取得
@@ -127,23 +127,29 @@ def get_new_task(name, new_list):
 
 
 # タスク保存
-def write_file(save_obj):
-    save_path = get_path()
+def write_file(save_obj, save_path):
     with open(save_path, "w", encoding="utf-8") as file:
         file.write(save_obj)
 
 
-def main():
+# 機能の集約
+def get_save_obj():
+    save_path = get_path()
     new_list = get_new_list()
     get_common_task("共通タスク", new_list)
     get_new_task("追加タスク", new_list)
     save_obj = "\n".join(new_list)
-    write_file(save_obj)
+    write_file(save_obj, save_path)
+
+
+def main():
+    get_save_obj()
 
 
 # ========================================
 # プログラム実行
 main()
+
 # ======================================
 # テキストサンプル-1
 # ======================================
