@@ -5,19 +5,14 @@ import pyperclip
 # 区切線
 line_obj = "=" * 30
 
-print(line_obj)
-print("<プログラム開始>")
-print(line_obj)
-
 
 # オブジェクト取得
 def get_paste_obj():
     paste_obj = pyperclip.paste()
     if paste_obj == "":
-        print(f"{line_obj}\nテキストの選択が必要です\n{line_obj}")
-        sys.exit("プログラムを終了します")
-    else:
-        print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
+        sys.exit("テキストの選択が必要です プログラムを終了します")
+
+    print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
 
     return paste_obj
 
