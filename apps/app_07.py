@@ -27,27 +27,21 @@ pag = "<ページビュー>"
 # 指標値の入力
 def get_input_obj(index):
     try:
-        print(f"{index} <当日値>を入力してください>")
-        today_index = input(">")
-        if not today_index.isdecimal():
-            raise ValueError("入力値は自然数でなければならない")
-
-        print(f"{index} <前日値>を入力してください>")
-        previous_index = input(">")
-        if not previous_index.isdecimal():
-            raise ValueError("入力値は自然数でなければならない")
-
-        # アンパック代入
-        today_index, previous_index = int(today_index), int(previous_index)
+        while True:
+            print(f"{index} <当日値>を入力してください>")
+            today_index = input(">")
+            print(f"{index} <前日値>を入力してください>")
+            previous_index = input(">")
+            if today_index.isdecimal() and previous_index.isdecimal():
+                today_index, previous_index = int(today_index), int(previous_index)
+                break
+            else:
+                print("数値を入力してください.")
+                continue
 
     # 例外処理
-    except KeyboardInterrupt as e:
-        print(f"エラー:{e}")
-        sys.exit("プログラムを終了します")
-
-    except ValueError as e:
-        print(f"エラー:{e}")
-        sys.exit("プログラムを終了します")
+    except KeyboardInterrupt:
+        sys.exit("入力をやり直してください プログラムを終了します")
 
     return today_index, previous_index
 
@@ -59,9 +53,8 @@ def get_ratio(today_index, previous_index):
         ratio_obj = round((today_index / previous_index), 2)
 
     # 例外処理 <ゼロ除算>
-    except ZeroDivisionError as e:
-        print(f"エラー:{e}")
-        sys.exit("プログラムを終了します")
+    except ZeroDivisionError:
+        sys.exit("0で割ることは出来ません.プログラムを終了します")
 
     return ratio_obj
 
@@ -144,17 +137,17 @@ def get_analysis():
     try:
         print(f"{imp, pag} <指標結果の要因>を記載してください")
         analysis_obj = input(">")
-        print(f"{line_obj}\n<主な要因> {imp, pag}\n{analysis_obj}")
-
     except KeyboardInterrupt:
-        print("入力がキャンセルされました")
-        sys.exit("プログラムを終了します")
+        sys.exit("入力をやり直してください プログラムを終了します")
+
+    return analysis_obj
 
 
 def main():
     get_index()
     print(f"{line_obj}\n<指標集計完了>\n{line_obj}")
-    get_analysis()
+    analysis_obj = get_analysis()
+    print(f"{line_obj}\n<主な要因> {imp, pag}\n{analysis_obj}")
     print(f"{line_obj}\n<集計・分析 すべて完了>\n{line_obj}")
 
 
