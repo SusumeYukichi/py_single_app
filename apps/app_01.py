@@ -25,10 +25,13 @@ def get_paste_obj():
 def get_count_obj(paste_obj, name, more_obj, less_obj):
 
     if len(paste_obj) >= 400:
-        print(f"{name}\n400字 {more_obj}です")
+        print(f"{name}\n400字 {more_obj}です.")
+
+    elif 300 <= len(paste_obj) < 400:
+        print(f"{name}\n300字 {more_obj} 400字 {less_obj}です.")
 
     elif 200 <= len(paste_obj) < 300:
-        print(f"{name}\n200字 {more_obj} 300字 {less_obj}です")
+        print(f"{name}\n200字 {more_obj} 300字 {less_obj}です.")
 
     elif 100 <= len(paste_obj) < 200:
         print(f"{name}\n100字 {more_obj} 200字 {less_obj}です.")
