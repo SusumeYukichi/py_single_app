@@ -22,16 +22,10 @@ print(f"{line_obj}\n用語の登録日\n{date.today()}\n{line_obj}")
 # ファイルパス 取得 (読込先・出力先)
 def get_path():
     dir_path = Path(__file__).parent
-    if sys.argv[1] == "db.sqlite":
-        db_path = dir_path / sys.argv[1]
+    if sys.argv[1] == "db.sqlite" and sys.argv[2] == "db.txt":
+        db_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
     else:
-        print("読込先の引数を設定してください")
-        sys.exit("プログラムを終了します")
-    if sys.argv[2] == "db.txt":
-        save_path = dir_path / sys.argv[2]
-    else:
-        print("出力先の引数を設定してください")
-        sys.exit("プログラムを終了します")
+        sys.exit("コマンドライン引数を設定してください プログラムを終了します")
 
     return db_path, save_path
 
@@ -148,11 +142,6 @@ def write_file(save_obj, save_path):
         print("ファイル出力処理がキャンセルされました.")
 
 
-def db_close():
-    print(f"{line_obj}\nデータベース接続終了\n{line_obj}")
-    sys.exit("プログラム終了")
-
-
 # 全機能の関数化
 def main():
     db_path, save_path = get_path()
@@ -161,7 +150,7 @@ def main():
     save_obj = get_save_obj(search_obj)
     write_file(save_obj, save_path)
     conn.close()
-    db_close()
+    sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
 
 
 # ========================================
