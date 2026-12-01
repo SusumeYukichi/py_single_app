@@ -6,19 +6,14 @@ import pyperclip
 # 区切線
 line_obj = "=" * 30
 
-print(line_obj)
-print("<プログラム開始>")
-print(line_obj)
-
 
 # オブジェクト取得
 def get_paste_obj():
     paste_obj = pyperclip.paste()
     if paste_obj == "":
-        print(f"{line_obj}\nテキストの選択が必要です\n{line_obj}")
-        sys.exit("プログラムを終了します")
-    else:
-        print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
+        sys.exit("テキストの選択が必要です プログラムを終了します")
+
+    print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
 
     return paste_obj
 
@@ -34,7 +29,7 @@ def get_new_list(name, list_obj):
     new_list = []
     for i, obj in enumerate(list_obj):
         lines = obj.replace("･", "").replace("：", ":").replace("。", ".")
-        print(f"<行数:{i + 1}> {name} 完了")
+        print(f"{i + 1} {name} 完了")
         new_list.append(lines)
     return new_list
 
@@ -51,19 +46,19 @@ def get_match_obj(name, search_obj):
     # 正規表現
     pattern_obj = re.compile(
         r"""
-        (\w+:) # 1文字以上の文字
-        (.*)  # 1文字以上の全ての文字
+        (\w+:) # 1文字以上で:が続く文字
+        (.*)  # 全ての文字
         """,
         re.VERBOSE,
     )
 
+    # match_obj　list型
     match_obj = pattern_obj.findall(search_obj)
 
-    if match_obj:
-        print(f"{line_obj}\n{name} {len(match_obj)} 件\n{line_obj}")
-    else:
-        print(f"{line_obj}\n{name} 無し\n{line_obj}")
-        sys.exit("プログラムを終了します")
+    if not match_obj:
+        sys.exit(f"{name} 無し プログラムを終了します")
+
+    print(f"{line_obj}\n{name} {len(match_obj)} 件\n{line_obj}")
 
     return match_obj
 
@@ -85,7 +80,7 @@ def get_it_obj(name, match_obj):
 def get_save_obj():
     paste_obj = get_paste_obj()
     list_obj = get_list_obj(paste_obj)
-    new_list = get_new_list("<記号整形処理>", list_obj)
+    new_list = get_new_list("<データ整形処理>", list_obj)
     search_obj = get_new_obj(new_list)
     match_obj = get_match_obj("<検索該当>", search_obj)
     save_obj = get_it_obj("<IT用語化>", match_obj)
