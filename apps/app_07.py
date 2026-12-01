@@ -1,3 +1,4 @@
+import datetime
 import sys
 from datetime import date
 from pprint import pprint
@@ -6,8 +7,11 @@ from pprint import pprint
 line_obj = "=" * 30
 
 # プログラム実行日 YYYY/MM/DD
-date_obj = date.today()
-print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
+today_date = date.today()
+print(f"{line_obj}\n今日の日付:\n{today_date.strftime('%Y/%m/%d')}")
+# 昨日 YYYY/MM/DD
+previous_date = datetime.datetime.now() - datetime.timedelta(days=1)
+print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
 
 
 # ========================================
