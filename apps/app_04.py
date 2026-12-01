@@ -36,8 +36,7 @@ def get_input_obj(sample):
 
     # 例外処理
     except KeyboardInterrupt:
-        print("入力をやり直してください.")
-        sys.exit("プログラムを終了します")
+        sys.exit("入力をやり直してください. プログラムを終了します")
 
     return input_obj
 
@@ -126,8 +125,11 @@ def get_my_url(name):
         "1": "https://github.com/SusumeYukichi/py_single_app",
     }
 
-    webbrowser.open(my_url["1"], new=0, autoraise=True)
-    print(f"{line_obj}\n{name}\n{my_url['1']}\n{line_obj}")
+    if len(my_url) >= 1:
+        webbrowser.open(my_url["1"], new=0, autoraise=True)
+        print(f"{line_obj}\n起動チェック完了\n{name}\n{my_url['1']}\n{line_obj}")
+    else:
+        print("該当のURLがありません.")
 
 
 # ========================================
@@ -157,7 +159,7 @@ def main():
     get_tmp_content("<本文のテンプレート>")
     get_my_url("<起動確認済URL>")
     get_tag_list("<#タグ一覧>")
-    print(f"{line_obj}\n<記事見出し・本文・URL・#タグ> すべて取得完了\n{line_obj}")
+    print(f"{line_obj}\nすべて取得完了\n<記事見出し・本文・URL・#タグ>\n{line_obj}")
 
 
 # ========================================
