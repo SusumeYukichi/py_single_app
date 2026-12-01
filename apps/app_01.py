@@ -22,22 +22,19 @@ def get_paste_obj():
 
 
 # オブジェクトの文字数検証
-def get_count_obj(paste_obj, first_text, second_text, other_text):
+def get_count_obj(paste_obj, name, more_obj, less_obj):
 
     if len(paste_obj) >= 400:
-        print(f"{line_obj}\n{first_text}\n400 {second_text}です.\n{line_obj}")
-    elif len(paste_obj) >= 200:
-        print(f"{line_obj}\n{first_text}\n200 {second_text}です.\n{line_obj}")
-    elif len(paste_obj) >= 100:
-        print(f"{line_obj}\n{first_text}\n100 {second_text}です.\n{line_obj}")
-    elif len(paste_obj) >= 50:
-        print(f"{line_obj}\n{first_text}\n50 {second_text}です.\n{line_obj}")
-    elif len(paste_obj) >= 20:
-        print(f"{line_obj}\n{first_text}\n20 {second_text}です.\n{line_obj}")
-    elif len(paste_obj) >= 10:
-        print(f"{line_obj}\n{first_text}\n10 {second_text}です.\n{line_obj}")
-    else:
-        print(f"{line_obj}\n{first_text}\n10 {other_text}です.\n{line_obj}")
+        print(f"{name}\n400字 {more_obj}です")
+
+    elif 200 <= len(paste_obj) < 300:
+        print(f"{name}\n200字 {more_obj} 300字 {less_obj}です")
+
+    elif 100 <= len(paste_obj) < 200:
+        print(f"{name}\n100字 {more_obj} 200字 {less_obj}です.")
+
+    elif 1 <= len(paste_obj) < 100:
+        print(f"{name}\n1字 {more_obj} 100字 {less_obj}です.")
 
 
 # オブジェクトのlist型変換
@@ -74,7 +71,7 @@ def get_new_obj(new_list):
 # プログラム実行結果
 def get_save_obj():
     paste_obj = get_paste_obj()
-    get_count_obj(paste_obj, "<選択範囲>", "<字以上>", "<字未満>")
+    get_count_obj(paste_obj, "<選択範囲>", "<以上>", "<未満>")
     list_obj = get_list_obj(paste_obj)
     new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
@@ -87,7 +84,7 @@ def get_save_obj():
 def main():
     save_obj = get_save_obj()
     pyperclip.copy(save_obj)
-    print(f"<下記貼付可能> <合計文字数 {len(save_obj)}>\n{line_obj}")
+    print(f"<下記貼付可能> <記号含む合計文字数 {len(save_obj)}>\n{line_obj}")
     print(f"{save_obj}")
 
 
@@ -121,4 +118,16 @@ Python起動
 # ======================================
 """
 テキスト選択
+"""
+# ======================================
+# テキストサンプル-4
+# ======================================
+"""
+<設定日>
+2026/12/01
+<共通タスク>
+アプリ製作:アイデア言語化・要件定義・コーディング・動作検証
+公開作業:Github・Note・Youtube
+コード整理:関数化・データ構造化
+分析作業:Noteのダッシュボード確認・前日比・差分集計
 """
