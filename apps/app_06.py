@@ -19,11 +19,6 @@ date_obj = date.today()
 print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
 
-print(line_obj)
-print("<プログラム開始>")
-print(line_obj)
-
-
 # Pythonライブラリ一覧
 lib_list = [
     [
@@ -54,21 +49,15 @@ lib_list = [
 ]
 
 
-# 例外処理 コマンドライン引数
-try:
-    if sys.argv[1] != "day_task.txt":
-        raise IndexError("出力先の引数が正しくありません.")
-except IndexError as e:
-    print(f"<実行コマンド>\nエラー:{e}")
-    sys.exit("プログラムを終了します.")
-
-
 # 出力先パス取得
 def get_path():
-    file_obj = Path(__file__)
-    directory = file_obj.parent
-    output_path = directory / sys.argv[1]
-    return output_path
+    dir_path = Path(__file__).parent
+    if sys.argv[1] == "day_task.txt":
+        save_path = dir_path / sys.argv[1]
+    else:
+        sys.exit("コマンドライン引数を設定してください プログラムを終了します")
+
+    return save_path
 
 
 # new_list 生成
@@ -105,25 +94,23 @@ def get_common_task(name, new_list):
 # タスク追加のオブジェクト取得
 def get_new_task(name, new_list):
     new_list.append("<追加タスク>")
-    print(f"{line_obj}\nPythonライブラリ\n{line_obj}")
+    print(f"{line_obj}\nPython ライブラリ\n{line_obj}")
     pprint(lib_list)
-
-    print(f"{name}が有れば5行追加可能です.")
+    print(line_obj)
+    print(f"{name} 5行まで追加可能です.")
     try:
         for num in range(1, 6):
             print(f"{name}が無ければEnterを押してください.")
             input_obj = input(">")
             if input_obj == "":
                 input_obj = "-"
-                new_task = f"{num}件目:{input_obj}"
 
             new_task = f"{num}件目:{input_obj}"
             new_list.append(new_task)
             print(f"{num}件目: {name} 処理完了")
 
     except KeyboardInterrupt:
-        print("入力をやり直してください")
-        sys.exit("プログラムを終了します")
+        sys.exit("入力をやり直してください プログラムを終了します")
 
 
 # タスク保存
