@@ -132,14 +132,19 @@ def get_save_obj(search_obj):
 
 # 保存処理の選択 数値入力
 def write_file(save_obj, save_path):
-    print("ファイル出力を開始したい場合は1を入力してください")
-    task = input(">")
-    if task == "1":
-        print("ファイル出力開始.")
-        with open(save_path, "w", encoding="utf-8") as file:
-            file.write(save_obj)
-    else:
-        print("ファイル出力処理がキャンセルされました.")
+    try:
+        print("ファイル出力を開始したい場合は1を入力してください")
+        task = input(">")
+        if task == "1":
+            print("ファイル出力開始.")
+            with open(save_path, "w", encoding="utf-8") as file:
+                file.write(save_obj)
+        else:
+            print("ファイル出力処理がキャンセルされました.")
+
+    # 例外処理
+    except KeyboardInterrupt:
+        sys.exit("入力をやり直してください プログラムを終了します")
 
 
 # 全機能の関数化
