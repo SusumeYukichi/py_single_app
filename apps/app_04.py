@@ -2,12 +2,18 @@ import sys
 import webbrowser
 from datetime import date
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
+
+# ======================================
 
 # プログラム実行日 YYYY/MM/DD
 date_obj = date.today()
 print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
+
+# ======================================
 
 # new_list
 new_list = []
@@ -153,7 +159,8 @@ def get_tag_list(name):
         print(tag)
 
 
-# すべての関数を集約
+# ========================================
+# 機能の集約
 def main():
     get_head_obj("<記事見出し>")
     get_tmp_content("<本文のテンプレート>")

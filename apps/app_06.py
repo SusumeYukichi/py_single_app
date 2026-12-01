@@ -3,6 +3,8 @@ from datetime import date
 from pathlib import Path
 from pprint import pprint
 
+# ======================================
+
 """
 <実行コマンド>
 python3 app_06.py day_task.txt
@@ -11,13 +13,18 @@ python3 app_06.py day_task.txt
 <出力ファイル名指定>:day_task.txt
 """
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
+
+# ======================================
 
 # プログラム実行日 YYYY/MM/DD
 date_obj = date.today()
 print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
+# ======================================
 
 # Pythonライブラリ一覧
 lib_list = [
@@ -47,6 +54,8 @@ lib_list = [
         "データベース:sqlite3",
     ],
 ]
+
+# ======================================
 
 
 # 出力先パス取得
@@ -109,6 +118,7 @@ def get_new_task(name, new_list):
             new_list.append(new_task)
             print(f"{num}件目: {name} 処理完了")
 
+    # 例外処理
     except KeyboardInterrupt:
         sys.exit("入力をやり直してください プログラムを終了します")
 
@@ -119,7 +129,8 @@ def write_file(save_obj, save_path):
         file.write(save_obj)
 
 
-# 機能の集約
+# ========================================
+# プログラム実行結果
 def get_save_obj():
     save_path = get_path()
     new_list = get_new_list()
@@ -129,6 +140,8 @@ def get_save_obj():
     write_file(save_obj, save_path)
 
 
+# ========================================
+# 機能の集約
 def main():
     get_save_obj()
 

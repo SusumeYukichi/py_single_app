@@ -2,8 +2,12 @@ import sys
 
 import pyperclip
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
+
+# ======================================
 
 
 # オブジェクト取得
@@ -66,7 +70,8 @@ def get_new_obj(new_list):
     return new_obj
 
 
-# 機能の集約
+# ========================================
+# プログラム実行結果
 def get_save_obj():
     paste_obj = get_paste_obj()
     get_count_obj(paste_obj, "<選択範囲>", "<字以上>", "<字未満>")
@@ -77,6 +82,8 @@ def get_save_obj():
     return save_obj
 
 
+# ========================================
+# 機能の集約
 def main():
     save_obj = get_save_obj()
     pyperclip.copy(save_obj)

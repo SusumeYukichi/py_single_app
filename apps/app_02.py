@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+# ======================================
+
 """
 <実行コマンド>
 python3 app_02.py sample.txt output.txt
@@ -9,11 +11,15 @@ python3 app_02.py sample.txt output.txt
 引数-3:出力先
 """
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
 
+# ======================================
 
-# ファイルパス 取得 (読込先・出力先)
+
+# ファイルパス 取得
 def get_path():
     dir_path = Path(__file__).parent
     if sys.argv[1] == "sample.txt" and sys.argv[2] == "output.txt":
@@ -72,7 +78,8 @@ def write_file(save_obj, save_path, name):
         print(f"{line_obj}\n{name} <完了>\n{line_obj}")
 
 
-# 機能の集約
+# ========================================
+# プログラム実行結果
 def get_save_obj():
     file_path, save_path = get_path()
     read_obj = read_file(file_path, "<ファイル読込>")
@@ -82,6 +89,8 @@ def get_save_obj():
     write_file(save_obj, save_path, "<ファイル出力処理>")
 
 
+# ========================================
+# 機能の集約
 def main():
     get_save_obj()
 

@@ -3,6 +3,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+# ======================================
+
 """
 <実行コマンド>
 python3 app_05.py db.sqlite db.txt
@@ -11,12 +13,17 @@ python3 app_05.py db.sqlite db.txt
 引数-3:出力先
 """
 
+# ======================================
 
 # 区切線
 line_obj = "=" * 30
 
+# ======================================
+
 # 登録日 YYYY-MM-DD
 print(f"{line_obj}\n用語の登録日\n{date.today()}\n{line_obj}")
+
+# ======================================
 
 
 # ファイルパス 取得 (読込先・出力先)
@@ -147,7 +154,8 @@ def write_file(save_obj, save_path):
         sys.exit("入力をやり直してください プログラムを終了します")
 
 
-# 全機能の関数化
+# ========================================
+# 機能の集約
 def main():
     db_path, save_path = get_path()
     conn = get_Connection_obj(db_path)

@@ -3,8 +3,12 @@ import sys
 
 import pyperclip
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
+
+# ======================================
 
 
 # オブジェクト取得
@@ -76,7 +80,8 @@ def get_it_obj(name, match_obj):
     return it_obj
 
 
-# 機能の集約
+# ========================================
+# プログラム実行結果
 def get_save_obj():
     paste_obj = get_paste_obj()
     list_obj = get_list_obj(paste_obj)
@@ -88,6 +93,8 @@ def get_save_obj():
     return save_obj
 
 
+# ========================================
+# 機能の集約
 def main():
     save_obj = get_save_obj()
     print(f"{line_obj}\n<下記のテキスト貼付可能>\n{save_obj}\n{line_obj}")

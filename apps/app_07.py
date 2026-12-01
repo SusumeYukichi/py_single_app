@@ -3,25 +3,35 @@ import sys
 from datetime import date
 from pprint import pprint
 
+# ======================================
+
 # 区切線
 line_obj = "=" * 30
+
+# ======================================
 
 # プログラム実行日 YYYY/MM/DD
 today_date = date.today()
 print(f"{line_obj}\n今日の日付:\n{today_date.strftime('%Y/%m/%d')}")
+
+# ======================================
+
 # 昨日 YYYY/MM/DD
 previous_date = datetime.datetime.now() - datetime.timedelta(days=1)
 print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
 
-
-# ========================================
-# 指標値の入力に関するコード
-# ========================================
+# ======================================
 
 # <指標> <インプレッション> (投稿記事表示回数を想定)
 imp = "<インプレッション>"
 # <指標> <ページビュー> (投稿記事クリック数を想定)
 pag = "<ページビュー>"
+
+# ======================================
+
+# ========================================
+# 指標値の入力に関するコード
+# ========================================
 
 
 # 指標値の入力
@@ -137,12 +147,16 @@ def get_analysis():
     try:
         print(f"{imp, pag} <指標結果の要因>を記載してください")
         analysis_obj = input(">")
+
+    # 例外処理
     except KeyboardInterrupt:
         sys.exit("入力をやり直してください プログラムを終了します")
 
     return analysis_obj
 
 
+# ========================================
+# 機能の集約
 def main():
     get_index()
     print(f"{line_obj}\n<指標集計完了>\n{line_obj}")
