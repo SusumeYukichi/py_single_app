@@ -70,15 +70,15 @@ def get_path():
 
 
 # new_list 生成
-def get_new_list():
+def get_new_list(name="<共通タスク>"):
     new_list = []
     new_list.append(f"<設定日>\n{date_obj.strftime('%Y/%m/%d')}")
-    new_list.append("<共通タスク>")
+    new_list.append(name)
     return new_list
 
 
 # 共通タスク　保存オブジェクト取得
-def get_common_task(name, new_list):
+def get_common_task(new_list, name="共通タスク"):
     task_list = [
         "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
         "公開作業:Github・Note・Youtube",
@@ -101,9 +101,9 @@ def get_common_task(name, new_list):
 
 
 # タスク追加のオブジェクト取得
-def get_new_task(name, new_list):
-    new_list.append("<追加タスク>")
-    print(f"{line_obj}\nPython ライブラリ\n{line_obj}")
+def get_new_task(new_list, name="<追加タスク>", list_name="<Python ライブラリ>"):
+    new_list.append(name)
+    print(f"{line_obj}\n{list_name}\n{line_obj}")
     pprint(lib_list)
     print(line_obj)
     print(f"{name} 5行まで追加可能です.")
@@ -134,8 +134,8 @@ def write_file(save_obj, save_path):
 def get_save_obj():
     save_path = get_path()
     new_list = get_new_list()
-    get_common_task("共通タスク", new_list)
-    get_new_task("追加タスク", new_list)
+    get_common_task(new_list)
+    get_new_task(new_list)
     save_obj = "\n".join(new_list)
     write_file(save_obj, save_path)
 
