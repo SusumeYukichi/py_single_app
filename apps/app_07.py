@@ -29,22 +29,45 @@ pag = "<ページビュー>"
 
 # ======================================
 
+# 指標リスト
+index_list = [imp, pag]
+# ======================================
+
+
 # ========================================
 # 指標値の入力に関するコード
 # ========================================
 
 
 # 指標値の入力
-def get_input_obj(index):
+def get_input_obj():
+
     try:
         while True:
-            print(f"{index} <当日値>を入力してください>")
-            today_index = input(">")
-            print(f"{index} <前日値>を入力してください>")
-            previous_index = input(">")
-            if today_index.isdecimal() and previous_index.isdecimal():
-                today_index, previous_index = int(today_index), int(previous_index)
+            print(f"{index_list[0]} <当日値>を入力してください>")
+            today_imp = input(">")
+            print(f"{index_list[0]} <前日値>を入力してください>")
+            previous_imp = input(">")
+
+            print(f"{index_list[-1]} <当日値>を入力してください>")
+            today_pag = input(">")
+            print(f"{index_list[-1]} <前日値>を入力してください>")
+            previous_pag = input(">")
+
+            if (
+                today_imp.isdecimal()
+                and previous_imp.isdecimal()
+                and today_pag.isdecimal()
+                and previous_pag.isdecimal()
+            ):
+                input_obj = [
+                    int(today_imp),
+                    int(previous_imp),
+                    int(today_pag),
+                    int(previous_pag),
+                ]
                 break
+
             else:
                 print("数値を入力してください.")
                 continue
@@ -53,61 +76,45 @@ def get_input_obj(index):
     except KeyboardInterrupt:
         sys.exit("入力をやり直してください プログラムを終了します")
 
-    return today_index, previous_index
+    return input_obj
 
 
 # 前日比 (当日/前日)
-def get_ratio(today_index, previous_index):
+def get_ratio(input_obj):
     try:
         # 小数第2位まで表示
-        ratio_obj = round((today_index / previous_index), 2)
+        ratio_imp, ratio_pag = (
+            round((input_obj[0] / input_obj[1]), 2),
+            round((input_obj[2] / input_obj[-1]), 2),
+        )
 
     # 例外処理 <ゼロ除算>
     except ZeroDivisionError:
         sys.exit("0で割ることは出来ません.プログラムを終了します")
 
-    return ratio_obj
+    return ratio_imp, ratio_pag
 
 
 # 差分 (当日-前日)
-def get_subtract(today_index, previous_index):
-    subtract_obj = today_index - previous_index
+def get_subtract(input_obj):
 
-    if subtract_obj >= 1:
-        print("<差分はプラス.>")
-    elif subtract_obj == 0:
-        print("<差分は同値で変化なし>")
-    elif subtract_obj <= -1:
-        print("<差分はマイナス>")
+    subtract_imp, subtract_pag = (
+        input_obj[0] - input_obj[1],
+        input_obj[2] - input_obj[-1],
+    )
 
-    return subtract_obj
-
-
-# インプレッション集計
-def get_imp(today_index, previous_index):
-    ratio_obj = get_ratio(today_index, previous_index)
-    print(f"{line_obj}\n{imp} <前日比> {ratio_obj} 倍")
-    print(line_obj)
-    subtract_obj = get_subtract(today_index, previous_index)
-    print(f"{imp} <前日差分値> {abs(subtract_obj)} 回")
-
-
-# ページビュー集計
-def get_pag(today_index, previous_index):
-    ratio_obj = get_ratio(today_index, previous_index)
-    print(f"{line_obj}\n{pag} <前日比> {ratio_obj} 倍")
-    print(line_obj)
-    subtract_obj = get_subtract(today_index, previous_index)
-    print(f"{pag} <前日差分値> {abs(subtract_obj)} 回")
+    return subtract_imp, subtract_pag
 
 
 # 指標集計の関数集約
 def get_index():
-    today_index, previous_index = get_input_obj(imp)
-    get_imp(today_index, previous_index)
+    input_obj = get_input_obj()
+    ratio_imp, ratio_pag = get_ratio(input_obj)
+    subtract_imp, subtract_pag = get_subtract(input_obj)
     print(line_obj)
-    today_index, previous_index = get_input_obj(pag)
-    get_pag(today_index, previous_index)
+    print(f"{imp} <前日比> {ratio_imp} 倍 <前日差分値> {abs(subtract_imp)} 回")
+    print(line_obj)
+    print(f"{pag} <前日比> {ratio_pag} 倍 <前日差分値> {abs(subtract_pag)} 回")
     print(line_obj)
 
 
