@@ -11,39 +11,49 @@ line_obj = "=" * 30
 
 
 # オブジェクト取得
-def get_paste_obj():
+def get_paste_obj(name="<テキスト選択>"):
     paste_obj = pyperclip.paste()
     if paste_obj == "":
-        sys.exit("テキストの選択が必要です プログラムを終了します")
+        sys.exit(f"{name}が必要です プログラムを終了します")
 
-    print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
+    print(f"{line_obj}\n{name} <完了>\n{paste_obj}\n{line_obj}")
 
     return paste_obj
 
 
+# ======================================
+
+
 # オブジェクトの文字数検証
-def get_count_obj(paste_obj, name, more_obj, less_obj):
+def get_count_obj(paste_obj, name="<選択範囲>", more_obj="<以上>", less_obj="<未満>"):
+    print(f"{name}の結果は下記です")
 
     if len(paste_obj) >= 400:
-        print(f"{name}\n400字 {more_obj}です.")
+        print(f"400字 {more_obj}です.")
 
     elif 300 <= len(paste_obj) < 400:
-        print(f"{name}\n300字 {more_obj} 400字 {less_obj}です.")
+        print(f"300字 {more_obj} 400字 {less_obj}です.")
 
     elif 200 <= len(paste_obj) < 300:
-        print(f"{name}\n200字 {more_obj} 300字 {less_obj}です.")
+        print(f"200字 {more_obj} 300字 {less_obj}です.")
 
     elif 100 <= len(paste_obj) < 200:
-        print(f"{name}\n100字 {more_obj} 200字 {less_obj}です.")
+        print(f"100字 {more_obj} 200字 {less_obj}です.")
 
     elif 1 <= len(paste_obj) < 100:
-        print(f"{name}\n1字 {more_obj} 100字 {less_obj}です.")
+        print(f"1字 {more_obj} 100字 {less_obj}です.")
+
+
+# ======================================
 
 
 # オブジェクトのlist型変換
 def get_list_obj(paste_obj):
     list_obj = paste_obj.split("\n")
     return list_obj
+
+
+# ======================================
 
 
 # 記号追加処理
@@ -64,6 +74,9 @@ def get_new_list(list_obj):
     return new_list
 
 
+# ======================================
+
+
 # new_listのstr型変換
 def get_new_obj(new_list):
     new_obj = "\n".join(new_list)
@@ -72,23 +85,24 @@ def get_new_obj(new_list):
 
 # ========================================
 # プログラム実行結果
-def get_save_obj():
+def get_save_obj(name="<記号含む合計文字数>"):
     paste_obj = get_paste_obj()
-    get_count_obj(paste_obj, "<選択範囲>", "<以上>", "<未満>")
+    get_count_obj(paste_obj)
     list_obj = get_list_obj(paste_obj)
     new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
+    count_obj = f"{name} {len(save_obj)}"
 
-    return save_obj
+    return save_obj, count_obj
 
 
 # ========================================
 # 機能の集約
 def main():
-    save_obj = get_save_obj()
+    save_obj, count_obj = get_save_obj()
+    print(f"{line_obj}\n<貼付可能>\n{count_obj} です.\n{line_obj}")
     pyperclip.copy(save_obj)
-    print(f"<下記貼付可能> <記号含む合計文字数 {len(save_obj)}>\n{line_obj}")
-    print(f"{save_obj}")
+    print(save_obj)
 
 
 # ========================================
