@@ -31,7 +31,7 @@ def get_path():
 
 
 # ファイル読込
-def read_file(file_path, name):
+def read_file(file_path, name="<ファイル読込>"):
     try:
         with open(file_path, encoding="utf-8") as file:
             read_obj = file.read()
@@ -53,7 +53,7 @@ def get_list_obj(read_obj):
 
 
 # 記号追加処理
-def get_new_list(list_obj, name):
+def get_new_list(list_obj, name="<データ整形処理>"):
     new_list = []
     for i, obj in enumerate(list_obj):
         lines = obj.replace("：", ":\n").replace("。", ".")
@@ -72,7 +72,7 @@ def get_new_obj(new_list):
 
 
 # ファイル出力
-def write_file(save_obj, save_path, name):
+def write_file(save_obj, save_path, name="<ファイル出力処理>"):
     with open(save_path, "w", encoding="utf-8") as file:
         file.write(save_obj)
         print(f"{line_obj}\n{name} <完了>\n{line_obj}")
@@ -82,11 +82,11 @@ def write_file(save_obj, save_path, name):
 # プログラム実行結果
 def get_save_obj():
     file_path, save_path = get_path()
-    read_obj = read_file(file_path, "<ファイル読込>")
+    read_obj = read_file(file_path)
     list_obj = get_list_obj(read_obj)
-    new_list = get_new_list(list_obj, "<データ整形処理>")
+    new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
-    write_file(save_obj, save_path, "<ファイル出力処理>")
+    write_file(save_obj, save_path)
 
 
 # ========================================
