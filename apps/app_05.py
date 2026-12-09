@@ -71,7 +71,7 @@ def db_create(conn):
 
 
 # 用語登録
-def db_insert(conn):
+def db_insert(conn, name="既に用語は登録済です."):
     word_list = [
         ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
         ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
@@ -83,7 +83,7 @@ def db_insert(conn):
         conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[2])
 
     except sqlite3.IntegrityError:
-        print(f"{line_obj}\n既に用語は登録済です.\n{line_obj}")
+        print(f"{line_obj}\n{name}\n{line_obj}")
 
 
 # 用語検索開始
@@ -109,19 +109,21 @@ def get_db_obj(conn):
 # ========================================
 
 
-def get_new_list(search_obj):
+def get_new_list(search_obj, name="検索", title="動画タイトル候補"):
     new_list = []
     date_obj = date.today()
     new_list.append(f"<用語検索日>\n{date_obj.strftime('%Y/%m/%d')}")
     i = 0
     for obj in search_obj:
         i = i + 1
-        new_list.append(f"{line_obj}Google 検索{line_obj}")
-        new_list.append(f'完全一致:\n"{obj[1]}" "{obj[2]}"')
-        new_list.append(f"PDF検索:\n{obj[2]} filetype:pdf")
-        new_list.append(f"{line_obj}Youtube 検索{line_obj}")
-        new_list.append(f"動画タイトル候補-1:\n【初心者向け】{obj[2]}")
-        new_list.append(f"動画タイトル候補-2:\n【要約】{obj[2]}")
+        new_list.append(f"{line_obj} Google {name} {line_obj}")
+        new_list.append(f'完全一致:"{obj[1]}" "{obj[2]}"')
+        new_list.append(f"PDF {name}:{obj[2]} filetype:pdf")
+        new_list.append(f"{line_obj} Youtube {name} {line_obj}")
+        new_list.append(f"{title}-1:【初心者向け】{obj[2]}")
+        new_list.append(f"{title}-2:【要約】{obj[2]}")
+        new_list.append(f"{line_obj}")
+        new_list.append("-完了-")
         print(f"{i}. {obj[1]} {obj[2]}")
     return new_list
 
@@ -138,16 +140,16 @@ def get_save_obj(search_obj):
 
 
 # 保存処理の選択 数値入力
-def write_file(save_obj, save_path):
+def write_file(save_obj, save_path, name="ファイル出力"):
     try:
-        print("ファイル出力を開始したい場合は1を入力してください")
+        print(f"{name}を開始したい場合は1を入力してください")
         task = input(">")
         if task == "1":
-            print("ファイル出力開始.")
+            print(f"{name} 開始.")
             with open(save_path, "w", encoding="utf-8") as file:
                 file.write(save_obj)
         else:
-            print("ファイル出力処理がキャンセルされました.")
+            print(f"{name} がキャンセルされました.")
 
     # 例外処理
     except KeyboardInterrupt:
