@@ -1,7 +1,6 @@
 import sys
 from datetime import date
 from pathlib import Path
-from pprint import pprint
 
 # ======================================
 
@@ -26,37 +25,6 @@ print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj
 
 # ======================================
 
-# Pythonライブラリ一覧
-lib_list = [
-    [
-        "クリップボード:pyperclip",
-    ],
-    [
-        "検索・置換:re",
-    ],
-    [
-        "フォルダ:pathlib・os",
-    ],
-    [
-        "コマンド:sys",
-    ],
-    [
-        "URL:webbrowser",
-    ],
-    [
-        "日時:datetime",
-    ],
-    [
-        "Excel:openpyxl",
-        "PDF:pypdf",
-    ],
-    [
-        "データベース:sqlite3",
-    ],
-]
-
-# ======================================
-
 
 # 出力先パス取得
 def get_path():
@@ -70,29 +38,24 @@ def get_path():
 
 
 # new_list 生成
-def get_new_list(name="<共通タスク>"):
+def get_new_list(name="<設定日>", common_task="<共通タスク>"):
+
     new_list = []
-    new_list.append(f"<設定日>\n{date_obj.strftime('%Y/%m/%d')}")
-    new_list.append(name)
+    new_list.append(f"{name}:")
+    new_list.append(f"{date_obj.strftime('%Y/%m/%d')}")
+    new_list.append(line_obj)
+    new_list.append(f"{common_task}:")
+
     return new_list
 
 
 # 共通タスク　保存オブジェクト取得
-def get_common_task(new_list, name="共通タスク"):
-    task_list = [
-        "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
-        "公開作業:Github・Note・Youtube",
-        "コード整理:関数化・データ構造化",
-        "分析作業:Noteのダッシュボード確認・前日比・差分集計",
-    ]
-
-    print(f"{line_obj}\n{name}\n{line_obj}")
-    pprint(task_list)
-
-    i = 0
-    for i in range(len(task_list)):
-        common_task = task_list[i]
+def get_common_task(new_list, *args):
+    for task in args:
+        common_task = task
         new_list.append(common_task)
+
+    return new_list
 
 
 # ========================================
@@ -101,12 +64,11 @@ def get_common_task(new_list, name="共通タスク"):
 
 
 # タスク追加のオブジェクト取得
-def get_new_task(new_list, name="<追加タスク>", list_name="<Python ライブラリ>"):
+def get_new_task(new_list, name="<追加タスク>"):
     new_list.append(name)
-    print(f"{line_obj}\n{list_name}\n{line_obj}")
-    pprint(lib_list)
     print(line_obj)
-    print(f"{name} 5行まで追加可能です.")
+    print(f"{name} 処理開始 5行まで追加可能です.")
+    print(line_obj)
     try:
         for num in range(1, 6):
             print(f"{name}が無ければEnterを押してください.")
@@ -122,6 +84,18 @@ def get_new_task(new_list, name="<追加タスク>", list_name="<Python ライ�
     except KeyboardInterrupt:
         sys.exit("入力をやり直してください プログラムを終了します")
 
+    return new_list
+
+
+# Pythonライブラリ一覧 (辞書型)
+def get_my_dict(name="<Pythonライブラリ一覧>", **kwargs):
+    print(name)
+    for key, value in kwargs.items():
+        print(f"<{key}操作>:{value}")
+
+
+# ========================================
+
 
 # タスク保存
 def write_file(save_obj, save_path):
@@ -134,16 +108,39 @@ def write_file(save_obj, save_path):
 def get_save_obj():
     save_path = get_path()
     new_list = get_new_list()
-    get_common_task(new_list)
-    get_new_task(new_list)
+
+    new_list = get_common_task(
+        new_list,
+        "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
+        "公開作業:Github・Note・Youtube",
+        "コード整理:関数化・データ構造化",
+        "分析作業:Noteのダッシュボード確認・前日比・差分集計",
+    )
+
+    get_my_dict(
+        クリップボード="pyperclip",
+        検索と置換="re",
+        フォルダ="pathlib・os",
+        コマンド="sys",
+        URL="webbrowser",
+        日時="datetime",
+        Excel="openpyxl",
+        PDF="pypdf",
+        データベース="sqlite3",
+    )
+
+    new_list = get_new_task(new_list)
+
     save_obj = "\n".join(new_list)
-    write_file(save_obj, save_path)
+
+    return save_obj, save_path
 
 
 # ========================================
 # 機能の集約
 def main():
-    get_save_obj()
+    save_obj, save_path = get_save_obj()
+    write_file(save_obj, save_path)
 
 
 # ========================================
@@ -165,4 +162,5 @@ AIのプロンプト情報整理.
 # ======================================
 """
 ローカル環境のフォルダ整理.
+<データベース操作>:sqlite3に関する情報整理
 """
