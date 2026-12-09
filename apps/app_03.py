@@ -12,14 +12,17 @@ line_obj = "=" * 30
 
 
 # オブジェクト取得
-def get_paste_obj():
+def get_paste_obj(name="<テキスト選択>"):
     paste_obj = pyperclip.paste()
     if paste_obj == "":
-        sys.exit("テキストの選択が必要です プログラムを終了します")
+        sys.exit(f"{name}が必要です プログラムを終了します")
 
-    print(f"{line_obj}\n<選択完了>\n{paste_obj}\n{line_obj}")
+    print(f"{line_obj}\n{name} <完了>\n{paste_obj}\n{line_obj}")
 
     return paste_obj
+
+
+# ======================================
 
 
 # オブジェクトのlist型変換
@@ -28,8 +31,11 @@ def get_list_obj(paste_obj):
     return list_obj
 
 
+# ======================================
+
+
 # オブジェクト取得・データ整形
-def get_new_list(name, list_obj):
+def get_new_list(list_obj, name="<データ整形処理>"):
     new_list = []
     for i, obj in enumerate(list_obj):
         lines = obj.replace("･", "").replace("：", ":").replace("。", ".")
@@ -38,14 +44,20 @@ def get_new_list(name, list_obj):
     return new_list
 
 
+# ======================================
+
+
 # new_listのstr型変換
 def get_new_obj(new_list):
     new_obj = "\n".join(new_list)
     return new_obj
 
 
+# ======================================
+
+
 # オブジェクトの正規表現検索
-def get_match_obj(name, search_obj):
+def get_match_obj(search_obj, name="<検索該当>"):
 
     # 正規表現
     pattern_obj = re.compile(
@@ -62,43 +74,52 @@ def get_match_obj(name, search_obj):
     if not match_obj:
         sys.exit(f"{name} 無し プログラムを終了します")
 
-    print(f"{line_obj}\n{name} {len(match_obj)} 件\n{line_obj}")
+    count_obj = f"{name} {len(match_obj)}"
 
-    return match_obj
+    return match_obj, count_obj
+
+
+# ======================================
 
 
 # 検索結果のIT用語化
-def get_it_obj(name, match_obj):
+def get_it_obj(match_obj, count_obj, name="<IT用語化>"):
     it_list = []
     i = 0
+
     for key, obj in match_obj:
         key, obj = key.strip(":"), obj.strip(".")
         i = i + 1
         it_list.append(f"{i}.[{key}] [{obj}]")
-    print(f"{line_obj}\n{name} {len(it_list)} 件\nすべて完了\n{line_obj}")
+
     it_obj = "\n".join(it_list)
+    print(line_obj)
+    print(f"{name} {count_obj} 件\nすべて完了")
+
     return it_obj
 
 
 # ========================================
 # プログラム実行結果
-def get_save_obj():
+def get_save_obj(name="<記号含む合計文字数>"):
     paste_obj = get_paste_obj()
     list_obj = get_list_obj(paste_obj)
-    new_list = get_new_list("<データ整形処理>", list_obj)
+    new_list = get_new_list(list_obj)
     search_obj = get_new_obj(new_list)
-    match_obj = get_match_obj("<検索該当>", search_obj)
-    save_obj = get_it_obj("<IT用語化>", match_obj)
+    match_obj, count_obj = get_match_obj(search_obj)
+    save_obj = get_it_obj(match_obj, count_obj)
+    count_text = f"{name} {len(save_obj)}"
 
-    return save_obj
+    return save_obj, count_text
 
 
 # ========================================
 # 機能の集約
 def main():
-    save_obj = get_save_obj()
-    print(f"{line_obj}\n<下記のテキスト貼付可能>\n{save_obj}\n{line_obj}")
+    save_obj, count_text = get_save_obj()
+    print(f"{line_obj}\n<貼付可能>\n{count_text} です.\n{line_obj}")
     pyperclip.copy(save_obj)
+    print(save_obj)
 
 
 # ========================================
