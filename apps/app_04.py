@@ -103,21 +103,14 @@ def get_head_obj(name):
 # 本文取得に関するコード
 # ========================================
 
-# 本文を想定
-tmp_content = {
-    "<結論>": "[Python3]の[Github公開]を行いました.",
-    "<目的>": "[効率化できた主な作業や機能名を記載する]の効率化・自動化の実現のため.",
-    "<内容>": "下記がアプリのリポジトリです.\nもし良ければ見ていただけると幸いです.",
-    "<URL>": "[検証済のURLを記事に埋め込む]",
-    "<今後>": "効率化や自動化に繋がるアプリが完了出来次第\n順次公開を続けていきます.",
-}
-
 
 # テンプレートの本文取得 (辞書型)
-def get_tmp_content(name):
+def get_tmp_content(**kwargs):
+    name = "<本文のテンプレート>"
     print(f"{line_obj}\n{name}")
-    for k, v in tmp_content.items():
-        print(f"{k}:\n{v}")
+
+    for key, value in kwargs.items():
+        print(f"<{key}>:\n{value}")
 
 
 # ========================================
@@ -126,16 +119,14 @@ def get_tmp_content(name):
 
 
 # 該当URL起動確認
-def get_my_url(name):
-    my_url = {
-        "1": "https://github.com/SusumeYukichi/py_single_app",
-    }
-
-    if len(my_url) >= 1:
-        webbrowser.open(my_url["1"], new=0, autoraise=True)
-        print(f"{line_obj}\n起動チェック完了\n{name}\n{my_url['1']}\n{line_obj}")
-    else:
-        print("該当のURLがありません.")
+def get_my_url(**kwargs):
+    for key, value in kwargs.items():
+        if len(kwargs) >= 1:
+            webbrowser.open(value, new=0, autoraise=True)
+            print(line_obj)
+            print(f"<起動チェック完了> {key}:\n{value}")
+        else:
+            print("該当のURLがありません.")
 
 
 # ========================================
@@ -144,28 +135,41 @@ def get_my_url(name):
 
 
 # #タグ形式として取得
-def get_tag_list(name):
-    print(f"{name}")
-    tag_list = [
-        "python3",
-        "プログラミング学習記録",
-        "Github",
-        "自動化ツール",
-        "リファクタリング",
-    ]
+def get_tag_list(*args):
+    print(f"{line_obj}\n<#タグ一覧>\n{line_obj}")
 
-    for tag in tag_list:
+    for tag in args:
         tag = f"#{tag}"
         print(tag)
 
 
 # ========================================
+
+
 # 機能の集約
 def main():
     get_head_obj("<記事見出し>")
-    get_tmp_content("<本文のテンプレート>")
-    get_my_url("<起動確認済URL>")
-    get_tag_list("<#タグ一覧>")
+
+    get_tmp_content(
+        結論="[Python3]の[Github公開]を行いました.",
+        目的="[効率化できた主な作業や機能名を記載する]の効率化・自動化の実現のため.",
+        内容="下記がアプリのリポジトリです.\nもし良ければ見ていただけると幸いです.",
+        URL="[検証済のURLを記事に埋め込む]",
+        今後="効率化や自動化に繋がるアプリが完了出来次第\n順次公開を続けていきます.",
+    )
+
+    get_my_url(
+        Py_app="https://github.com/SusumeYukichi/py_single_app",
+    )
+
+    get_tag_list(
+        "python3",
+        "プログラミング学習記録",
+        "Github",
+        "自動化ツール",
+        "リファクタリング",
+    )
+
     print(f"{line_obj}\nすべて取得完了\n<記事見出し・本文・URL・#タグ>\n{line_obj}")
 
 
