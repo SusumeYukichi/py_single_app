@@ -25,6 +25,34 @@ print(f"{line_obj}\n用語の登録日\n{date.today()}\n{line_obj}")
 
 # ======================================
 
+# テーブル定義
+create_table_sql = """
+    CREATE TABLE IF NOT EXISTS my_words
+    (
+        date TEXT,
+        name TEXT NOT NULL UNIQUE,
+        jp TEXT,
+        info TEXT
+    )
+    STRICT;
+"""
+
+# ======================================
+
+my_obj = """
+    SELECT * FROM my_words;
+"""
+
+# ======================================
+
+word_list = [
+    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
+    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
+    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
+]
+
+# ======================================
+
 
 # ファイルパス 取得 (読込先・出力先)
 def get_path():
@@ -38,70 +66,20 @@ def get_path():
 
 
 # ========================================
-# テーブル生成に関するコード
-# ========================================
-
-# テーブル定義
-create_table_sql = """
-    CREATE TABLE IF NOT EXISTS my_words
-    (
-        date TEXT,
-        name TEXT NOT NULL UNIQUE,
-        jp TEXT,
-        info TEXT
-    )
-    STRICT;
-"""
-
-
-# Connection_objの取得
-def get_Connection_obj(db_path):
-    conn = sqlite3.connect(db_path, isolation_level=None)
-    return conn
-
-
-# テーブル生成
-def db_create(conn):
-    conn.execute(create_table_sql)
-
-
-# ========================================
 # データベース操作に関するコード
 # ========================================
 
 
-# 用語登録
-def db_insert(conn, name="既に用語は登録済です."):
-    word_list = [
-        ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
-        ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
-        ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
-    ]
-    try:
-        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[0])
-        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[1])
-        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word_list[2])
+# Connection_objの取得
+def get_db_obj(db_path):
+    conn = sqlite3.connect(db_path, isolation_level=None)
+    conn.execute(create_table_sql)
 
-    except sqlite3.IntegrityError:
-        print(f"{line_obj}\n{name}\n{line_obj}")
-
-
-# 用語検索開始
-def db_search(conn):
-    my_obj = """
-        SELECT * FROM my_words;
-    """
+    for word in word_list:
+        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
     search_obj = conn.execute(my_obj).fetchall()
 
-    return search_obj
-
-
-# データベース操作関数集約
-def get_db_obj(conn):
-    db_create(conn)
-    db_insert(conn)
-    search_obj = db_search(conn)
-    return search_obj
+    return search_obj, conn
 
 
 # ========================================
@@ -109,19 +87,34 @@ def get_db_obj(conn):
 # ========================================
 
 
-def get_new_list(search_obj, name="検索", title="動画タイトル候補"):
+def get_new_list():
     new_list = []
     date_obj = date.today()
     new_list.append(f"<用語検索日>\n{date_obj.strftime('%Y/%m/%d')}")
+
+    return new_list
+
+
+search_list = [
+    "Google 検索",
+    "完全一致",
+    "PDF",
+    "filetype:pdf",
+    "Youtube 検索",
+    "動画タイトル",
+]
+
+
+def get_search_list(search_obj, new_list):
     i = 0
     for obj in search_obj:
         i = i + 1
-        new_list.append(f"{line_obj} Google {name} {line_obj}")
-        new_list.append(f'完全一致:"{obj[1]}" "{obj[2]}"')
-        new_list.append(f"PDF {name}:{obj[2]} filetype:pdf")
-        new_list.append(f"{line_obj} Youtube {name} {line_obj}")
-        new_list.append(f"{title}-1:【初心者向け】{obj[2]}")
-        new_list.append(f"{title}-2:【要約】{obj[2]}")
+        new_list.append(f"{line_obj} {search_list[0]} {line_obj}")
+        new_list.append(f'{search_list[1]}:"{obj[1]}" "{obj[2]}"')
+        new_list.append(f"{search_list[2]}:{obj[2]} {search_list[3]}")
+        new_list.append(f"{line_obj} {search_list[4]} {line_obj}")
+        new_list.append(f"{search_list[5]}-1:【初心者向け】{obj[2]}")
+        new_list.append(f"{search_list[5]}-2:【要約】{obj[2]}")
         new_list.append(f"{line_obj}")
         new_list.append("-完了-")
         print(f"{i}. {obj[1]} {obj[2]}")
@@ -131,12 +124,6 @@ def get_new_list(search_obj, name="検索", title="動画タイトル候補"):
 # ========================================
 # 保存処理に関するコード
 # ========================================
-
-
-def get_save_obj(search_obj):
-    new_list = get_new_list(search_obj)
-    save_obj = "\n".join(new_list)
-    return save_obj
 
 
 # 保存処理の選択 数値入力
@@ -157,13 +144,21 @@ def write_file(save_obj, save_path, name="ファイル出力"):
 
 
 # ========================================
+def get_save_obj():
+    db_path, save_path = get_path()
+    search_obj, conn = get_db_obj(db_path)
+    new_list = get_new_list()
+    new_list = get_search_list(search_obj, new_list)
+    save_obj = "\n".join(new_list)
+    write_file(save_obj, save_path)
+
+    return conn
+
+
+# ========================================
 # 機能の集約
 def main():
-    db_path, save_path = get_path()
-    conn = get_Connection_obj(db_path)
-    search_obj = get_db_obj(conn)
-    save_obj = get_save_obj(search_obj)
-    write_file(save_obj, save_path)
+    conn = get_save_obj()
     conn.close()
     sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
 
