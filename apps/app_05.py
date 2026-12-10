@@ -59,10 +59,12 @@ def get_path():
     dir_path = Path(__file__).parent
     if sys.argv[1] == "db.sqlite" and sys.argv[2] == "db.txt":
         db_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
+        conn = sqlite3.connect(db_path, isolation_level=None)
+        conn.execute(create_table_sql)
     else:
         sys.exit("コマンドライン引数を設定してください プログラムを終了します")
 
-    return db_path, save_path
+    return conn, save_path
 
 
 # ========================================
@@ -71,15 +73,13 @@ def get_path():
 
 
 # Connection_objの取得
-def get_db_obj(db_path):
-    conn = sqlite3.connect(db_path, isolation_level=None)
-    conn.execute(create_table_sql)
+def get_db_obj(conn, name="既に用語は登録済です."):
+    try:
+        for word in word_list:
+            conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
 
-    for word in word_list:
-        conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
-    search_obj = conn.execute(my_obj).fetchall()
-
-    return search_obj, conn
+    except sqlite3.IntegrityError:
+        print(f"{line_obj}\n{name}\n{line_obj}")
 
 
 # ========================================
@@ -106,9 +106,7 @@ search_list = [
 
 
 def get_search_list(search_obj, new_list):
-    i = 0
     for obj in search_obj:
-        i = i + 1
         new_list.append(f"{line_obj} {search_list[0]} {line_obj}")
         new_list.append(f'{search_list[1]}:"{obj[1]}" "{obj[2]}"')
         new_list.append(f"{search_list[2]}:{obj[2]} {search_list[3]}")
@@ -117,7 +115,7 @@ def get_search_list(search_obj, new_list):
         new_list.append(f"{search_list[5]}-2:【要約】{obj[2]}")
         new_list.append(f"{line_obj}")
         new_list.append("-完了-")
-        print(f"{i}. {obj[1]} {obj[2]}")
+        print(f"{obj[1]} {obj[2]}")
     return new_list
 
 
@@ -145,8 +143,9 @@ def write_file(save_obj, save_path, name="ファイル出力"):
 
 # ========================================
 def get_save_obj():
-    db_path, save_path = get_path()
-    search_obj, conn = get_db_obj(db_path)
+    conn, save_path = get_path()
+    get_db_obj(conn)
+    search_obj = conn.execute(my_obj).fetchall()
     new_list = get_new_list()
     new_list = get_search_list(search_obj, new_list)
     save_obj = "\n".join(new_list)
