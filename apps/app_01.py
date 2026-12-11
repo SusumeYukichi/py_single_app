@@ -25,23 +25,23 @@ def get_paste_obj(name="<テキスト選択>"):
 
 
 # オブジェクトの文字数検証
-def get_count_obj(paste_obj, name="<選択範囲>", more_obj="<以上>", less_obj="<未満>"):
-    print(f"{name}の結果は下記です")
-
+def get_count_obj(paste_obj, name="<選択範囲の文字数>"):
     if len(paste_obj) >= 400:
-        print(f"400字 {more_obj}です.")
+        info = "400~"
 
     elif 300 <= len(paste_obj) < 400:
-        print(f"300字 {more_obj} 400字 {less_obj}です.")
+        info = "300~400"
 
     elif 200 <= len(paste_obj) < 300:
-        print(f"200字 {more_obj} 300字 {less_obj}です.")
+        info = "200~300"
 
     elif 100 <= len(paste_obj) < 200:
-        print(f"100字 {more_obj} 200字 {less_obj}です.")
+        info = "100~200"
 
     elif 1 <= len(paste_obj) < 100:
-        print(f"1字 {more_obj} 100字 {less_obj}です.")
+        info = "1~100"
+
+    print(f"{name}は<{info}>です.")
 
 
 # ======================================
@@ -57,7 +57,7 @@ def get_list_obj(paste_obj):
 
 
 # 記号追加処理
-def get_new_list(list_obj):
+def get_new_list(list_obj, name="<記号処理>"):
     new_list = []
     head_item = "･"
     for i, obj in enumerate(list_obj):
@@ -68,9 +68,9 @@ def get_new_list(list_obj):
         else:
             lines = obj
             new_list.append(lines)
-            print(f"<行数:{i + 1}> {head_item} 該当 追加処理スキップ")
+            print(f"<行数:{i + 1}> {head_item} 該当 {name} スキップ")
 
-    print(f"{line_obj}\n<記号処理すべて実行完了>\n{line_obj}")
+    print(f"{line_obj}\n{name} 完了\n{line_obj}")
     return new_list
 
 
@@ -85,22 +85,22 @@ def get_new_obj(new_list):
 
 # ========================================
 # プログラム実行結果
-def get_save_obj(name="<記号含む合計文字数>"):
+def get_save_obj():
     paste_obj = get_paste_obj()
     get_count_obj(paste_obj)
     list_obj = get_list_obj(paste_obj)
     new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
-    count_obj = f"{name} {len(save_obj)}"
 
-    return save_obj, count_obj
+    return save_obj
 
 
 # ========================================
 # 機能の集約
 def main():
-    save_obj, count_obj = get_save_obj()
-    print(f"{line_obj}\n<貼付可能>\n{count_obj} です.\n{line_obj}")
+    save_obj = get_save_obj()
+    count_msg = f"<記号含む合計文字数> {len(save_obj)} です."
+    print(f"{line_obj}\n<貼付可能>\n{count_msg}\n{line_obj}")
     pyperclip.copy(save_obj)
     print(save_obj)
 
