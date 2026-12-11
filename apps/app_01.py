@@ -7,46 +7,50 @@ import pyperclip
 # 区切線
 line_obj = "=" * 30
 
+
 # ======================================
-
-
 # オブジェクト取得
 def get_paste_obj(name="<テキスト選択>"):
     paste_obj = pyperclip.paste()
-    if paste_obj == "":
-        sys.exit(f"{name}が必要です プログラムを終了します")
 
-    print(f"{line_obj}\n{name} <完了>\n{paste_obj}\n{line_obj}")
+    if paste_obj == "":
+        info = f"{name}が必要です プログラムを終了します"
+        sys.exit(info)
 
     return paste_obj
 
 
 # ======================================
-
-
 # オブジェクトの文字数検証
-def get_count_obj(paste_obj, name="<選択範囲の文字数>"):
-    if len(paste_obj) >= 400:
+def get_count_obj(num, name="<選択範囲の文字数>"):
+    if num >= 400:
         info = "400~"
 
-    elif 300 <= len(paste_obj) < 400:
+    elif 300 <= num < 400:
         info = "300~400"
 
-    elif 200 <= len(paste_obj) < 300:
+    elif 200 <= num < 300:
         info = "200~300"
 
-    elif 100 <= len(paste_obj) < 200:
+    elif 100 <= num < 200:
         info = "100~200"
 
-    elif 1 <= len(paste_obj) < 100:
+    elif 1 <= num < 100:
         info = "1~100"
 
     print(f"{name}は<{info}>です.")
 
 
+# ========================================
+# テキスト選択範囲機能
+def get_info(func, name):
+    paste_obj = func()
+    num = len(paste_obj)
+    get_count_obj(num)
+    print(f"{name} 完了")
+
+
 # ======================================
-
-
 # オブジェクトのlist型変換
 def get_list_obj(paste_obj):
     list_obj = paste_obj.split("\n")
@@ -54,29 +58,25 @@ def get_list_obj(paste_obj):
 
 
 # ======================================
-
-
 # 記号追加処理
-def get_new_list(list_obj, name="<記号処理>"):
+def get_new_list(list_obj, head_item, name):
     new_list = []
-    head_item = "･"
     for i, obj in enumerate(list_obj):
-        if not obj.startswith("･"):
+        if not obj.startswith(head_item):
             lines = head_item + obj
             new_list.append(lines)
-            print(f"<行数:{i + 1}> 追加")
+            info = f"{i + 1}行目 <{name} 開始>"
+            print(info)
         else:
             lines = obj
             new_list.append(lines)
-            print(f"<行数:{i + 1}> {head_item} 該当 {name} スキップ")
+            info = f"{i + 1}行目 <{head_item} 該当 {name} スキップ>"
+            print(info)
 
-    print(f"{line_obj}\n{name} 完了\n{line_obj}")
     return new_list
 
 
 # ======================================
-
-
 # new_listのstr型変換
 def get_new_obj(new_list):
     new_obj = "\n".join(new_list)
@@ -84,25 +84,31 @@ def get_new_obj(new_list):
 
 
 # ========================================
-# プログラム実行結果
+# 記号処理結果
 def get_save_obj():
     paste_obj = get_paste_obj()
-    get_count_obj(paste_obj)
     list_obj = get_list_obj(paste_obj)
-    new_list = get_new_list(list_obj)
+    new_list = get_new_list(list_obj, head_item="･", name="記号処理")
     save_obj = get_new_obj(new_list)
 
     return save_obj
 
 
+# ======================================
+# クリップボード貼付処理
+def get_copy_obj(save_obj, info):
+    print(f"{line_obj}\n{info}\n{line_obj}")
+    pyperclip.copy(save_obj)
+    print(save_obj)
+
+
 # ========================================
 # 機能の集約
 def main():
+    get_info(get_paste_obj, name="<テキスト選択範囲チェック>")
     save_obj = get_save_obj()
-    count_msg = f"<記号含む合計文字数> {len(save_obj)} です."
-    print(f"{line_obj}\n<貼付可能>\n{count_msg}\n{line_obj}")
-    pyperclip.copy(save_obj)
-    print(save_obj)
+    count_obj = len(save_obj)
+    get_copy_obj(save_obj, info=f"<記号含む合計文字数> {count_obj} <貼付可能>")
 
 
 # ========================================
