@@ -22,16 +22,22 @@ print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
 
 # ======================================
 
-# <指標> <インプレッション> (投稿記事表示回数を想定)
-imp = "<インプレッション>"
-# <指標> <ページビュー> (投稿記事クリック数を想定)
-pag = "<ページビュー>"
+
+# クラス定義
+class Index:
+    # <指標> <インプレッション> (投稿記事表示回数を想定)
+    imp = "<インプレッション>"
+    # <指標> <ページビュー> (投稿記事クリック数を想定)
+    pag = "<ページビュー>"
+
+    today = "<当日値>"
+
+    previous = "<前日値>"
+
 
 # ======================================
-
-# 指標リスト
-index_list = [imp, pag]
-# ======================================
+# インスタンス生成
+index = Index()
 
 
 # ========================================
@@ -41,17 +47,15 @@ index_list = [imp, pag]
 
 # 指標値の入力
 def get_input_obj():
-
     try:
         while True:
-            print(f"{index_list[0]} <当日値>を入力してください>")
+            print(f"{index.imp} {index.today}を入力してください>")
             today_imp = input(">")
-            print(f"{index_list[0]} <前日値>を入力してください>")
+            print(f"{index.imp} {index.previous}を入力してください>")
             previous_imp = input(">")
-
-            print(f"{index_list[-1]} <当日値>を入力してください>")
+            print(f"{index.pag} {index.today}を入力してください>")
             today_pag = input(">")
-            print(f"{index_list[-1]} <前日値>を入力してください>")
+            print(f"{index.pag} {index.previous}を入力してください>")
             previous_pag = input(">")
 
             if (
@@ -112,9 +116,11 @@ def get_index():
     ratio_imp, ratio_pag = get_ratio(input_obj)
     subtract_imp, subtract_pag = get_subtract(input_obj)
     print(line_obj)
-    print(f"{imp} <前日比> {ratio_imp} 倍 <前日差分値> {abs(subtract_imp)} 回")
+    print(f"{index.imp} <前日比> {ratio_imp} 倍")
+    print(f"{index.imp} <前日差分値> {abs(subtract_imp)} 回")
     print(line_obj)
-    print(f"{pag} <前日比> {ratio_pag} 倍 <前日差分値> {abs(subtract_pag)} 回")
+    print(f"{index.pag} <前日比> {ratio_pag} 倍")
+    print(f"{index.pag} <前日差分値> {abs(subtract_pag)} 回")
     print(line_obj)
 
 
@@ -152,7 +158,7 @@ def get_analysis():
     print("<分析用語リスト>")
     pprint(analysis_list)
     try:
-        print(f"{imp, pag} <指標結果の要因>を記載してください")
+        print(f"{index.imp, index.pag} <指標結果の要因>を記載してください")
         analysis_obj = input(">")
 
     # 例外処理
@@ -168,7 +174,7 @@ def main():
     get_index()
     print(f"{line_obj}\n<指標集計完了>\n{line_obj}")
     analysis_obj = get_analysis()
-    print(f"{line_obj}\n<主な要因> {imp, pag}\n{analysis_obj}")
+    print(f"{line_obj}\n<主な要因> {index.imp, index.pag}\n{analysis_obj}")
     print(f"{line_obj}\n<集計・分析 すべて完了>\n{line_obj}")
 
 
