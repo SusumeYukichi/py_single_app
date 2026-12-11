@@ -1,7 +1,6 @@
 import datetime
 import sys
 from datetime import date
-from pprint import pprint
 
 # ======================================
 
@@ -46,7 +45,7 @@ index = Index()
 
 
 # 指標値の入力
-def get_input_obj():
+def get_input_obj(name="数値"):
     try:
         while True:
             print(f"{index.imp} {index.today}を入力してください>")
@@ -73,7 +72,7 @@ def get_input_obj():
                 break
 
             else:
-                print("数値を入力してください.")
+                print(f"{name}を入力してください.")
                 continue
 
     # 例外処理
@@ -128,37 +127,22 @@ def get_index():
 # 指標結果の分析に関するコード
 # ========================================
 
-# 分析用語リスト
-analysis_list = [
-    [
-        "倍増",
-        "増加",
-        "微増",
-    ],
-    [
-        "同値",
-        "横ばい",
-    ],
-    [
-        "減少",
-        "半減",
-        "急落",
-    ],
-    [
-        "見出し・サムネイル・#タグ",
-        "投稿日・投稿時間",
-        "投稿頻度",
-        "人気・急上昇などの集計アルゴリズム",
-    ],
-]
+# 分析用語
+analysis_dict = {
+    "プラス": {"倍増", "増加", "微増"},
+    "変化なし": {"同値", "横ばい"},
+    "マイナス": {"減少", "半減", "急落"},
+    "記事要素": {"見出し・サムネイル・#タグ", "人気・急上昇などの集計アルゴリズム"},
+    "投稿タイミング": {"投稿日・投稿時間", "投稿頻度"},
+}
 
 
 # 分析用語入力
-def get_analysis():
-    print("<分析用語リスト>")
-    pprint(analysis_list)
+def get_analysis(name="分析用語", obj="<指標結果の要因>"):
+    for k, v in analysis_dict.items():
+        print(f"<{name} {k}>:{v}")
     try:
-        print(f"{index.imp, index.pag} <指標結果の要因>を記載してください")
+        print(f"{index.imp, index.pag} {obj}を記載してください")
         analysis_obj = input(">")
 
     # 例外処理
