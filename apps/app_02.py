@@ -36,7 +36,6 @@ def read_file(file_path, name="<ファイル読込>"):
     try:
         with open(file_path, encoding="utf-8") as file:
             read_obj = file.read()
-            print(f"{name} 完了")
 
     # 例外処理 読込ファイル検証
     except FileNotFoundError:
@@ -44,6 +43,20 @@ def read_file(file_path, name="<ファイル読込>"):
         sys.exit(f"{info}プログラムを終了します.")
 
     return read_obj
+
+
+# ======================================
+# ファイル情報 行数・1行あたりの文字数
+def file_info(file_path):
+    print(f"{line_obj}\n<ファイル情報 行数・1行あたりの文字数>\n{line_obj}")
+    with open(file_path, encoding="utf-8") as file:
+        for i, line in enumerate(file):
+            line = line.replace("\n", "")
+            print(f"{i + 1}. 文字数:{len(line)}\n{line}")
+
+    print(line_obj)
+    print("ファイル情報 表示完了")
+    print(line_obj)
 
 
 # オブジェクトのlist型変換
@@ -54,12 +67,14 @@ def get_list_obj(read_obj):
 
 
 # 記号追加処理
-def get_new_list(list_obj, name="<データ整形処理>"):
+def get_new_list(list_obj, name="<整形処理>"):
     new_list = []
     for i, obj in enumerate(list_obj):
         lines = obj.replace("：", ":\n").replace("。", ".")
-        print(f"{i + 1} {name} 実行")
+        print(f"{i + 1}. {name} 実行")
         new_list.append(lines)
+
+    print(line_obj)
     print(f"{name} <すべて実行完了>")
 
     return new_list
@@ -83,6 +98,7 @@ def write_file(save_obj, save_path, info):
 # プログラム実行結果
 def get_save_obj():
     file_path, save_path = get_path()
+    file_info(file_path)
     read_obj = read_file(file_path)
     list_obj = get_list_obj(read_obj)
     new_list = get_new_list(list_obj)
