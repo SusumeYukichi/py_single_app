@@ -27,12 +27,13 @@ print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj
 
 
 # 出力先パス取得
-def get_path():
+def get_path(name="コマンドライン引数"):
     dir_path = Path(__file__).parent
     if sys.argv[1] == "day_task.txt":
         save_path = dir_path / sys.argv[1]
     else:
-        sys.exit("コマンドライン引数を設定してください プログラムを終了します")
+        info = f"{name}を設定してください."
+        sys.exit(f"{info}プログラムを終了します.")
 
     return save_path
 
@@ -64,34 +65,27 @@ def get_common_task(new_list, *args):
 
 
 # タスク追加のオブジェクト取得
-def get_new_task(new_list, name="<追加タスク>"):
+def get_new_task(new_list, msg, other, name="<追加タスク>"):
     new_list.append(name)
     print(line_obj)
-    print(f"{name} 処理開始 5行まで追加可能です.")
+    print(f"{name} {msg}です.")
     print(line_obj)
     try:
         for num in range(1, 6):
-            print(f"{name}が無ければEnterを押してください.")
+            print(f"{name}が無ければ{other}を押してください.")
             input_obj = input(">")
             if input_obj == "":
                 input_obj = "-"
-
-            new_task = f"{num}件目:{input_obj}"
-            new_list.append(new_task)
-            print(f"{num}件目: {name} 処理完了")
+            new_list.append(f"{num}件目:{input_obj}")
+            info = f"{num}件目: {name} 処理完了"
+            print(info)
 
     # 例外処理
     except KeyboardInterrupt:
-        sys.exit("入力をやり直してください プログラムを終了します")
+        info = "入力をやり直してください."
+        sys.exit(f"{info}プログラムを終了します")
 
     return new_list
-
-
-# Pythonライブラリ一覧 (辞書型)
-def get_my_dict(name="<Pythonライブラリ一覧>", **kwargs):
-    print(name)
-    for key, value in kwargs.items():
-        print(f"<{key}操作>:{value}")
 
 
 # ========================================
@@ -117,7 +111,27 @@ def get_save_obj():
         "分析作業:Noteのダッシュボード確認・前日比・差分集計",
     )
 
-    get_my_dict(
+    new_list = get_new_task(new_list, msg="5行まで追加可能", other="Enterキー入力")
+
+    save_obj = "\n".join(new_list)
+
+    return save_obj, save_path
+
+
+# ========================================
+
+
+# Pythonライブラリ一覧 (辞書型)
+def get_my_dict(**kwargs):
+    for key, value in kwargs.items():
+        print(f"<{key}操作>:{value}")
+
+
+# 関数オブジェクト呼び出し
+def get_lib_info(func):
+    print("<Pythonライブラリ一覧>")
+
+    return func(
         クリップボード="pyperclip",
         検索と置換="re",
         フォルダ="pathlib・os",
@@ -129,16 +143,11 @@ def get_save_obj():
         データベース="sqlite3",
     )
 
-    new_list = get_new_task(new_list)
-
-    save_obj = "\n".join(new_list)
-
-    return save_obj, save_path
-
 
 # ========================================
 # 機能の集約
 def main():
+    get_lib_info(get_my_dict)
     save_obj, save_path = get_save_obj()
     write_file(save_obj, save_path)
 
