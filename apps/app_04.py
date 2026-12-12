@@ -24,25 +24,28 @@ new_list = []
 
 
 # 投稿日の入力
-def get_input_obj(sample):
+def get_input_obj(msg, other="Enter入力"):
     try:
         while True:
-            print(f"投稿日を入力をしてください.\n{sample}")
-            print("入力をキャンセルする場合はEnterを入力してください")
+            print(f"{msg}\n終了する場合は{other}してください")
             input_obj = input(">")
             if input_obj == "":
-                sys.exit("プログラムを終了します")
+                info = "プログラムを終了します"
+                sys.exit(info)
 
             if len(input_obj) != 4 or not input_obj.isdecimal():
-                print("4桁の数値を入力してください.")
+                info = "4桁の数値を入力してください"
+                print(info)
                 continue
             else:
-                print("入力成功!")
+                info = "入力成功!"
+                print(info)
                 break
 
     # 例外処理
     except KeyboardInterrupt:
-        sys.exit("入力をやり直してください. プログラムを終了します")
+        info = "入力をやり直してください. プログラムを終了します"
+        sys.exit(info)
 
     return input_obj
 
@@ -92,7 +95,7 @@ def get_new_obj(new_list):
 
 # 記事見出し取得の関数集約
 def get_head_obj(name):
-    input_obj = get_input_obj("例:0101")
+    input_obj = get_input_obj(msg="投稿日を入力をしてください. 例:0101")
     first_head, head_list = get_first_head(input_obj, "2026")
     new_list = get_new_list(first_head, head_list)
     head_obj = get_new_obj(new_list)
@@ -106,9 +109,6 @@ def get_head_obj(name):
 
 # テンプレートの本文取得 (辞書型)
 def get_tmp_content(**kwargs):
-    name = "<本文のテンプレート>"
-    print(f"{line_obj}\n{name}")
-
     for key, value in kwargs.items():
         print(f"<{key}>:\n{value}")
 
@@ -124,9 +124,11 @@ def get_my_url(**kwargs):
         if len(kwargs) >= 1:
             webbrowser.open(value, new=0, autoraise=True)
             print(line_obj)
-            print(f"<起動チェック完了> {key}:\n{value}")
+            info = "<起動チェック完了>"
+            print(f"{info} {key}:\n{value}")
         else:
-            print("該当のURLがありません.")
+            info = "該当のURLがありません."
+            print(info)
 
 
 # ========================================
@@ -136,8 +138,7 @@ def get_my_url(**kwargs):
 
 # #タグ形式として取得
 def get_tag_list(*args):
-    print(f"{line_obj}\n<#タグ一覧>\n{line_obj}")
-
+    print(line_obj)
     for tag in args:
         tag = f"#{tag}"
         print(tag)
