@@ -20,12 +20,13 @@ line_obj = "=" * 30
 
 
 # ファイルパス 取得
-def get_path():
+def get_path(name="コマンドライン引数"):
     dir_path = Path(__file__).parent
     if sys.argv[1] == "sample.txt" and sys.argv[2] == "output.txt":
         file_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
     else:
-        sys.exit("コマンドライン引数を設定してください プログラムを終了します")
+        info = f"{name}を設定してください."
+        sys.exit(f"{info} プログラムを終了します")
 
     return file_path, save_path
 
@@ -36,11 +37,11 @@ def read_file(file_path, name="<ファイル読込>"):
         with open(file_path, encoding="utf-8") as file:
             read_obj = file.read()
             print(f"{name} 完了")
-            print(f"{line_obj}\n{read_obj}\n{line_obj}")
 
     # 例外処理 読込ファイル検証
     except FileNotFoundError:
-        sys.exit("読込ファイルが存在しません プログラムを終了します.")
+        info = f"{name}が存在しません."
+        sys.exit(f"{info}プログラムを終了します.")
 
     return read_obj
 
@@ -72,10 +73,10 @@ def get_new_obj(new_list):
 
 
 # ファイル出力
-def write_file(save_obj, save_path, name="<ファイル出力処理>"):
+def write_file(save_obj, save_path, info):
     with open(save_path, "w", encoding="utf-8") as file:
         file.write(save_obj)
-        print(f"{line_obj}\n{name} <完了>\n{line_obj}")
+        print(f"{info} <完了>")
 
 
 # ========================================
@@ -86,13 +87,15 @@ def get_save_obj():
     list_obj = get_list_obj(read_obj)
     new_list = get_new_list(list_obj)
     save_obj = get_new_obj(new_list)
-    write_file(save_obj, save_path)
+
+    return save_path, save_obj
 
 
 # ========================================
 # 機能の集約
 def main():
-    get_save_obj()
+    save_path, save_obj = get_save_obj()
+    write_file(save_obj, save_path, info="<ファイル出力処理>")
 
 
 # ========================================
