@@ -18,10 +18,20 @@ python3 app_05.py db.sqlite db.txt
 # 区切線
 line_obj = "=" * 30
 
+
+# 空リスト
+new_list = []
+
 # ======================================
+# プログラム実行日 YYYY/MM/DD
+date_obj = date.today()
+today_obj = date_obj.strftime("%Y/%m/%d")
+print(f"今日の日付:{today_obj}")
+
+print(line_obj)
 
 # 登録日 YYYY-MM-DD
-print(f"{line_obj}\n用語の登録日\n{date.today()}\n{line_obj}")
+print(f"用語の登録日:{date.today()}")
 
 # ======================================
 
@@ -45,14 +55,6 @@ my_obj = """
 
 # ======================================
 
-word_list = [
-    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
-    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
-    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
-]
-
-# ======================================
-
 
 # ファイルパス 取得 (読込先・出力先)
 def get_path(name="コマンドライン引数"):
@@ -72,6 +74,12 @@ def get_path(name="コマンドライン引数"):
 # データベース操作に関するコード
 # ========================================
 
+word_list = [
+    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
+    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
+    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
+]
+
 
 # Connection_objの取得
 def get_db_obj(conn, name="既に用語は登録済です."):
@@ -86,38 +94,39 @@ def get_db_obj(conn, name="既に用語は登録済です."):
 # ========================================
 # 検索用語 リスト生成
 # ========================================
+def get_list_info(*args):
+    for obj in args:
+        list_obj = obj
+        new_list.append(list_obj)
 
 
-def get_new_list():
-    new_list = []
-    date_obj = date.today()
-    new_list.append(f"<用語検索日>\n{date_obj.strftime('%Y/%m/%d')}")
+def get_common_info(func):
 
-    return new_list
-
-
-search_list = [
-    "Google 検索",
-    "完全一致",
-    "PDF",
-    "filetype:pdf",
-    "Youtube 検索",
-    "動画タイトル",
-]
+    return func(
+        f"用語検索日:{today_obj}",
+        line_obj,
+    )
 
 
-def get_search_list(search_obj, new_list):
+def get_search_list(search_obj):
+    new_list.append("Google 完全一致 PDF 検索")
     for obj in search_obj:
-        new_list.append(f"{line_obj} {search_list[0]} {line_obj}")
-        new_list.append(f'{search_list[1]}:"{obj[1]}" "{obj[2]}"')
-        new_list.append(f"{search_list[2]}:{obj[2]} {search_list[3]}")
-        new_list.append(f"{line_obj} {search_list[4]} {line_obj}")
-        new_list.append(f"{search_list[5]}-1:【初心者向け】{obj[2]}")
-        new_list.append(f"{search_list[5]}-2:【要約】{obj[2]}")
-        new_list.append(f"{line_obj}")
-        new_list.append("-完了-")
-        print(f"{obj[1]} {obj[2]}")
-    return new_list
+        new_list.append(f'"{obj[1]}" "{obj[2]}"')
+        new_list.append(f"{obj[2]} filetype:pdf")
+        new_list.append(line_obj)
+    new_list.append("Youtube 動画タイトル 検索")
+    for obj in search_obj:
+        new_list.append(f"【初心者向け】{obj[2]}")
+        new_list.append(f"【要約】{obj[2]}")
+        new_list.append(line_obj)
+
+    for obj in search_obj:
+        print(f"1.{obj[1]} | 2.{obj[2]}")
+    new_list.append("情報整理・補足事項:")
+    new_list.append("URL:")
+
+    save_obj = "\n".join(new_list)
+    return save_obj
 
 
 # ========================================
@@ -149,9 +158,10 @@ def get_save_obj():
     conn, save_path = get_path()
     get_db_obj(conn)
     search_obj = conn.execute(my_obj).fetchall()
-    new_list = get_new_list()
-    new_list = get_search_list(search_obj, new_list)
-    save_obj = "\n".join(new_list)
+    get_common_info(get_list_info)
+    save_obj = get_search_list(search_obj)
+    info = f"{line_obj}\n用語取得完了\n{line_obj}"
+    print(info)
     write_file(save_obj, save_path, msg="1を入力してください")
 
     return conn
@@ -162,7 +172,8 @@ def get_save_obj():
 def main():
     conn = get_save_obj()
     conn.close()
-    sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
+    info = f"{line_obj}\nデータベース接続終了\n{line_obj}"
+    sys.exit(info)
 
 
 # ========================================
