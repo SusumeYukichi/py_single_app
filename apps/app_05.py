@@ -55,14 +55,15 @@ word_list = [
 
 
 # ファイルパス 取得 (読込先・出力先)
-def get_path():
+def get_path(name="コマンドライン引数"):
     dir_path = Path(__file__).parent
     if sys.argv[1] == "db.sqlite" and sys.argv[2] == "db.txt":
         db_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
         conn = sqlite3.connect(db_path, isolation_level=None)
         conn.execute(create_table_sql)
     else:
-        sys.exit("コマンドライン引数を設定してください プログラムを終了します")
+        info = f"{name}を設定してください."
+        sys.exit(f"{info}プログラムを終了します.")
 
     return conn, save_path
 
@@ -125,20 +126,22 @@ def get_search_list(search_obj, new_list):
 
 
 # 保存処理の選択 数値入力
-def write_file(save_obj, save_path, name="ファイル出力"):
+def write_file(save_obj, save_path, msg, name="ファイル出力"):
     try:
-        print(f"{name}を開始したい場合は1を入力してください")
+        print(f"{name}を開始したい場合は{msg}")
         task = input(">")
         if task == "1":
-            print(f"{name} 開始.")
+            info = f"{name} 開始."
             with open(save_path, "w", encoding="utf-8") as file:
                 file.write(save_obj)
         else:
-            print(f"{name} がキャンセルされました.")
+            info = f"{name} がキャンセルされました."
+        print(info)
 
     # 例外処理
     except KeyboardInterrupt:
-        sys.exit("入力をやり直してください プログラムを終了します")
+        info = "入力をやり直してください."
+        sys.exit(f"{info}プログラムを終了します")
 
 
 # ========================================
@@ -149,7 +152,7 @@ def get_save_obj():
     new_list = get_new_list()
     new_list = get_search_list(search_obj, new_list)
     save_obj = "\n".join(new_list)
-    write_file(save_obj, save_path)
+    write_file(save_obj, save_path, msg="1を入力してください")
 
     return conn
 
