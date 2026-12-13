@@ -7,41 +7,33 @@ from datetime import date
 # 区切線
 line_obj = "=" * 30
 
+# new_list
+new_list = []
 # ======================================
 
 # プログラム実行日 YYYY/MM/DD
 date_obj = date.today()
 print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
-# ======================================
-
-# new_list
-new_list = []
 
 # ========================================
 # 記事見出し取得に関するコード
 # ========================================
-
-
 # 投稿日の入力
-def get_input_obj(msg, other="Enter入力"):
+def get_input_obj(msg):
     try:
         while True:
-            print(f"{msg}\n終了する場合は{other}してください")
+            print(f"1.{msg[0]}\n2.{msg[-1]}")
             input_obj = input(">")
             if input_obj == "":
-                info = "プログラムを終了します"
-                sys.exit(info)
+                sys.exit("プログラムを終了します")
 
-            if len(input_obj) != 4 or not input_obj.isdecimal():
-                info = "4桁の数値を入力してください"
-                print(info)
+            elif len(input_obj) != 4 or not input_obj.isdecimal():
+                print("4桁の数値を入力してください")
                 continue
             else:
-                info = "入力成功!"
-                print(info)
+                print("入力成功!")
                 break
-
     # 例外処理
     except KeyboardInterrupt:
         info = "入力をやり直してください. プログラムを終了します"
@@ -95,7 +87,13 @@ def get_new_obj(new_list):
 
 # 記事見出し取得の関数集約
 def get_head_obj(name):
-    input_obj = get_input_obj(msg="投稿日を入力をしてください. 例:0101")
+    input_obj = get_input_obj(
+        msg=[
+            "投稿日を入力してください. 例:0101",
+            "終了する場合はEnter入力してください.",
+        ]
+    )
+
     first_head, head_list = get_first_head(input_obj, "2026")
     new_list = get_new_list(first_head, head_list)
     head_obj = get_new_obj(new_list)
