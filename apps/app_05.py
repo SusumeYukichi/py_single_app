@@ -19,19 +19,13 @@ python3 app_05.py db.sqlite db.txt
 line_obj = "=" * 30
 
 
-# 空リスト
-new_list = []
-
 # ======================================
 # プログラム実行日 YYYY/MM/DD
 date_obj = date.today()
 today_obj = date_obj.strftime("%Y/%m/%d")
 print(f"今日の日付:{today_obj}")
-
 print(line_obj)
 
-# 登録日 YYYY-MM-DD
-print(f"用語の登録日:{date.today()}")
 
 # ======================================
 
@@ -84,7 +78,9 @@ word_list = [
 # Connection_objの取得
 def get_db_obj(conn, name="既に用語は登録済です."):
     try:
-        for word in word_list:
+        i = 0
+        for i, word in enumerate(word_list):
+            print(f"{i + 1}.用語登録開始")
             conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
 
     except sqlite3.IntegrityError:
@@ -94,57 +90,52 @@ def get_db_obj(conn, name="既に用語は登録済です."):
 # ========================================
 # 検索用語 リスト生成
 # ========================================
-def get_list_info(*args):
+def get_main_list(*args):
+    main_list = []
     for obj in args:
-        list_obj = obj
-        new_list.append(list_obj)
+        info = obj
+        main_list.append(info)
+
+    return main_list
 
 
-def get_common_info(func):
-
-    return func(
-        f"用語検索日:{today_obj}",
-        line_obj,
-    )
-
-
-def get_search_list(search_obj):
-    new_list.append("Google 完全一致 PDF 検索")
+def get_search_list(search_obj, main_list):
+    # 空リスト
+    new_list = []
     for obj in search_obj:
         new_list.append(f'"{obj[1]}" "{obj[2]}"')
         new_list.append(f"{obj[2]} filetype:pdf")
         new_list.append(line_obj)
-    new_list.append("Youtube 動画タイトル 検索")
     for obj in search_obj:
         new_list.append(f"【初心者向け】{obj[2]}")
         new_list.append(f"【要約】{obj[2]}")
         new_list.append(line_obj)
 
-    for obj in search_obj:
-        print(f"1.{obj[1]} | 2.{obj[2]}")
-    new_list.append("情報整理・補足事項:")
-    new_list.append("URL:")
+    new_list.append("情報整理・補足事項:\nURL:")
+    main_list.extend(new_list)
+    save_obj = "\n".join(main_list)
 
-    save_obj = "\n".join(new_list)
+    for obj in search_obj:
+        print(f"{obj[1]} | {obj[2]}")
+
     return save_obj
 
 
 # ========================================
 # 保存処理に関するコード
 # ========================================
-
-
 # 保存処理の選択 数値入力
-def write_file(save_obj, save_path, msg, name="ファイル出力"):
+def write_file(save_obj, save_path, msg):
     try:
-        print(f"{name}を開始したい場合は{msg}")
+        print(f"{msg[0]}を開始したい場合は{msg[-1]}してください.")
         task = input(">")
         if task == "1":
-            info = f"{name} 開始."
             with open(save_path, "w", encoding="utf-8") as file:
                 file.write(save_obj)
+            info = f"{msg[0]} 完了."
         else:
-            info = f"{name} がキャンセルされました."
+            info = f"{msg[0]} がキャンセルされました."
+
         print(info)
 
     # 例外処理
@@ -157,12 +148,26 @@ def write_file(save_obj, save_path, msg, name="ファイル出力"):
 def get_save_obj():
     conn, save_path = get_path()
     get_db_obj(conn)
+    # 登録日 YYYY-MM-DD
+    print(f"用語の登録日:{date.today()}")
     search_obj = conn.execute(my_obj).fetchall()
-    get_common_info(get_list_info)
-    save_obj = get_search_list(search_obj)
-    info = f"{line_obj}\n用語取得完了\n{line_obj}"
-    print(info)
-    write_file(save_obj, save_path, msg="1を入力してください")
+
+    main_list = get_main_list(
+        f"用語検索日:{today_obj}",
+        line_obj,
+        "1.Google(完全一致/PDF)\n2.Youtube(動画タイトル)",
+        line_obj,
+    )
+
+    save_obj = get_search_list(search_obj, main_list)
+    write_file(
+        save_obj,
+        save_path,
+        msg=[
+            "ファイル出力",
+            "1を入力",
+        ],
+    )
 
     return conn
 
