@@ -13,22 +13,16 @@ python3 app_06.py day_task.txt
 """
 
 # ======================================
-# 空リスト
-new_list = []
-
-# ======================================
 # 区切線
 line_obj = "=" * 30
 
-# ======================================
 # プログラム実行日 YYYY/MM/DD
 date_obj = date.today()
 today_obj = date_obj.strftime("%Y/%m/%d")
 print(f"{line_obj}\n今日の日付:\n{today_obj}\n{line_obj}")
 
+
 # ======================================
-
-
 # 出力先パス取得
 def get_path(name="コマンドライン引数"):
     dir_path = Path(__file__).parent
@@ -45,9 +39,12 @@ def get_path(name="コマンドライン引数"):
 # 共通タスク生成に関するコード
 # ========================================
 def get_common_task(*args):
+    main_list = []
     for task in args:
         common_task = task
-        new_list.append(common_task)
+        main_list.append(common_task)
+
+    return main_list
 
 
 def get_common_info(func):
@@ -69,24 +66,26 @@ def get_common_info(func):
 # ========================================
 # タスク追加に関するコード
 # ========================================
-def get_new_task(name, msg, other):
+def get_new_task(main_list, msg):
     try:
-        print(f"{name} {msg}です.")
+        # 空リスト
+        new_list = []
+        print(f"{msg}は5行まで追加可能です.")
         for num in range(1, 6):
-            print(f"{name}が無ければ{other}を押してください.")
+            print(f"{msg}が無ければEnterキー入力を押してください.")
             input_obj = input(">")
             if input_obj == "":
                 input_obj = "-"
             new_list.append(f"{num}件目:{input_obj}")
-            info = f"{num}件目: {name} 処理完了"
-            print(info)
-
-        save_obj = "\n".join(new_list)
+            print(f"{num}件目: 処理完了")
 
     # 例外処理
     except KeyboardInterrupt:
         info = "入力をやり直してください."
         sys.exit(f"{info}プログラムを終了します")
+
+    main_list.extend(new_list)
+    save_obj = "\n".join(main_list)
 
     return save_obj
 
@@ -125,12 +124,8 @@ def write_file(save_obj, save_path):
 # プログラム実行結果
 def get_save_obj():
     save_path = get_path()
-
-    save_obj = get_new_task(
-        name="<追加タスク>",
-        msg="5行まで追加可能",
-        other="Enterキー入力",
-    )
+    main_list = get_common_info(get_common_task)
+    save_obj = get_new_task(main_list, msg="<追加タスク>")
 
     return save_obj, save_path
 
@@ -138,7 +133,6 @@ def get_save_obj():
 # ========================================
 # 機能の集約
 def main():
-    get_common_info(get_common_task)
     get_lib_info(get_my_dict)
     save_obj, save_path = get_save_obj()
     write_file(save_obj, save_path)
