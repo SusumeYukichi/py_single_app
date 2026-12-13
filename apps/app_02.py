@@ -16,6 +16,9 @@ python3 app_02.py sample.txt output.txt
 # 区切線
 line_obj = "=" * 30
 
+# 空のリスト
+new_list = []
+
 # ======================================
 
 
@@ -31,11 +34,17 @@ def get_path(name="コマンドライン引数"):
     return file_path, save_path
 
 
-# ファイル読込
+# ファイル取得
 def read_file(file_path, name="<ファイル読込>"):
     try:
         with open(file_path, encoding="utf-8") as file:
             read_obj = file.read()
+
+            # 空行削除
+            if read_obj.endswith("\n"):
+                read_obj = read_obj.rstrip("\n")
+            else:
+                pass
 
     # 例外処理 読込ファイル検証
     except FileNotFoundError:
@@ -43,20 +52,6 @@ def read_file(file_path, name="<ファイル読込>"):
         sys.exit(f"{info}プログラムを終了します.")
 
     return read_obj
-
-
-# ======================================
-# ファイル情報 行数・1行あたりの文字数
-def file_info(file_path):
-    print(f"{line_obj}\n<ファイル情報 行数・1行あたりの文字数>\n{line_obj}")
-    with open(file_path, encoding="utf-8") as file:
-        for i, line in enumerate(file):
-            line = line.replace("\n", "")
-            print(f"{i + 1}. 文字数:{len(line)}\n{line}")
-
-    print(line_obj)
-    print("ファイル情報 表示完了")
-    print(line_obj)
 
 
 # オブジェクトのlist型変換
@@ -68,23 +63,14 @@ def get_list_obj(read_obj):
 
 # 記号追加処理
 def get_new_list(list_obj, name="<整形処理>"):
-    new_list = []
     for i, obj in enumerate(list_obj):
-        lines = obj.replace("：", ":\n").replace("。", ".")
-        print(f"{i + 1}. {name} 実行")
+        lines = obj.replace("：", ":").replace("。", ".")
         new_list.append(lines)
+        print(f"{i + 1}. {name} 完了")
 
-    print(line_obj)
-    print(f"{name} <すべて実行完了>")
+    save_obj = "\n".join(new_list)
 
-    return new_list
-
-
-# new_listのstr型変換
-def get_new_obj(new_list):
-    new_obj = "\n".join(new_list)
-
-    return new_obj
+    return save_obj
 
 
 # ファイル出力
@@ -94,15 +80,27 @@ def write_file(save_obj, save_path, info):
         print(f"{info} <完了>")
 
 
+# ======================================
+# ファイル情報取得 ファイル情報 行数・1行あたりの文字数
+# ======================================
+
+
+def file_info(file_path, info):
+    print(f"{line_obj}\n{info} 表示\n{line_obj}")
+    with open(file_path, encoding="utf-8") as file:
+        for i, line in enumerate(file):
+            line = line.rstrip("\n")
+            print(f"{i + 1}.({len(line)}文字)\n{line}")
+
+
 # ========================================
 # プログラム実行結果
 def get_save_obj():
     file_path, save_path = get_path()
-    file_info(file_path)
+    file_info(file_path, info="<ファイル情報> 行数・1行あたりの文字数")
     read_obj = read_file(file_path)
     list_obj = get_list_obj(read_obj)
-    new_list = get_new_list(list_obj)
-    save_obj = get_new_obj(new_list)
+    save_obj = get_new_list(list_obj)
 
     return save_path, save_obj
 
