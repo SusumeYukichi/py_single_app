@@ -2,28 +2,46 @@ import sys
 import webbrowser
 from datetime import date
 
-# ======================================
 
+# ======================================
+# クラス定義
+class Article:
+    # プログラム実行日 YYYY/MM/DD
+    today = date.today()
+    element = "<記事見出し・本文・URL・#タグ>"
+    element_list = (
+        "---<記事見出し>---",
+        "---<本文>---",
+        "---<URL>---",
+        "---<#タグ>---",
+    )
+
+    msg_01 = "1.投稿日を入力してください. 例:0101"
+    msg_02 = "2.終了する場合はEnter入力してください."
+    year = "2026"
+
+    def get_today_date(self):
+        print(f"今日の日付:\n{self.today.strftime('%Y/%m/%d')}")
+
+
+# ======================================
+# インスタンス生成
+my_article = Article()
+my_article.get_today_date()
+
+# ======================================
 # 区切線
 line_obj = "=" * 30
-
-# new_list
-new_list = []
-# ======================================
-
-# プログラム実行日 YYYY/MM/DD
-date_obj = date.today()
-print(f"{line_obj}\n今日の日付:\n{date_obj.strftime('%Y/%m/%d')}\n{line_obj}")
 
 
 # ========================================
 # 記事見出し取得に関するコード
 # ========================================
 # 投稿日の入力
-def get_input_obj(msg):
+def get_input_obj():
     try:
         while True:
-            print(f"1.{msg[0]}\n2.{msg[-1]}")
+            print(f"{my_article.msg_01}\n{my_article.msg_02}")
             input_obj = input(">")
             if input_obj == "":
                 sys.exit("プログラムを終了します")
@@ -42,62 +60,34 @@ def get_input_obj(msg):
     return input_obj
 
 
-# 投稿日の見出し取得
-def get_first_head(input_obj, year):
-    first_head = f"[{year}{input_obj}]"
+def get_head_obj():
+    input_obj = get_input_obj()
+    year_obj = my_article.year + input_obj
 
-    # 文字数検証　"[YYYYMMDD]"
-    assert len(first_head) == 10
+    # 文字数検証　"YYYYMMDD"
+    assert len(year_obj) == 8
 
-    # 記事の見出しリスト
-    head_list = [
-        "公開",
-        "Python3",
-        "アプリ-Number",
-        "コード整理",
-    ]
-
-    return first_head, head_list
+    return year_obj
 
 
-# new_list 取得
-def get_new_list(first_head, head_list):
-    if not new_list:
-        new_list.append(first_head)
-        for obj in head_list:
-            obj = f"[{obj}]"
-            new_list.append(obj)
+# new_list取得
+def get_new_list(*args):
 
-    # 投稿日見出しの開始位置検証
-    assert new_list[0] == first_head
+    # リスト内表記
+    new_list = [f"[{i}]" for i in args]
 
-    return new_list
-
-
-# new_listのstr型変換
-def get_new_obj(new_list):
     new_obj = " ".join(new_list)
+
     # 文字検証 [西暦8桁]　半角スペース
     assert new_obj[10] == " "
+
     # 次の見出しの開始位置検証
     assert new_obj[11] == "["
 
-    return new_obj
+    # 見出しの末尾検証
+    assert new_obj[-1] == "]"
 
-
-# 記事見出し取得の関数集約
-def get_head_obj(name):
-    input_obj = get_input_obj(
-        msg=[
-            "投稿日を入力してください. 例:0101",
-            "終了する場合はEnter入力してください.",
-        ]
-    )
-
-    first_head, head_list = get_first_head(input_obj, "2026")
-    new_list = get_new_list(first_head, head_list)
-    head_obj = get_new_obj(new_list)
-    print(f"{line_obj}\n{name}\n{head_obj}")
+    print(f"{my_article.element_list[0]}\n{new_obj}")
 
 
 # ========================================
@@ -121,12 +111,9 @@ def get_my_url(**kwargs):
     for key, value in kwargs.items():
         if len(kwargs) >= 1:
             webbrowser.open(value, new=0, autoraise=True)
-            print(line_obj)
-            info = "<起動チェック完了>"
-            print(f"{info} {key}:\n{value}")
+            print(f"<起動チェック完了> {key}:\n{value}")
         else:
-            info = "該当のURLがありません."
-            print(info)
+            print("該当のURLがありません.")
 
 
 # ========================================
@@ -136,7 +123,6 @@ def get_my_url(**kwargs):
 
 # #タグ形式として取得
 def get_tag_list(*args):
-    print(line_obj)
     for tag in args:
         tag = f"#{tag}"
         print(tag)
@@ -147,19 +133,30 @@ def get_tag_list(*args):
 
 # 機能の集約
 def main():
-    get_head_obj("<記事見出し>")
+    year_obj = get_head_obj()
+    get_new_list(
+        year_obj,
+        "Python3",
+        "アプリ-Number",
+    )
+
+    print(f"{my_article.element_list[1]}")
 
     get_tmp_content(
-        結論="[Python3]の[Github公開]を行いました.",
-        目的="[効率化できた主な作業や機能名を記載する]の効率化・自動化の実現のため.",
+        結論="[Python3]の[-]を行いました.",
+        実施="1.コード整理\n2.機能追加",
         内容="下記がアプリのリポジトリです.\nもし良ければ見ていただけると幸いです.",
         URL="[検証済のURLを記事に埋め込む]",
         今後="効率化や自動化に繋がるアプリが完了出来次第\n順次公開を続けていきます.",
     )
 
+    print(f"{my_article.element_list[2]}")
+
     get_my_url(
         Py_app="https://github.com/SusumeYukichi/py_single_app",
     )
+
+    print(f"{my_article.element_list[3]}")
 
     get_tag_list(
         "python3",
@@ -169,7 +166,7 @@ def main():
         "リファクタリング",
     )
 
-    print(f"{line_obj}\nすべて取得完了\n<記事見出し・本文・URL・#タグ>\n{line_obj}")
+    print(f"{line_obj}\nすべて取得完了 {my_article.element}\n{line_obj}")
 
 
 # ========================================
