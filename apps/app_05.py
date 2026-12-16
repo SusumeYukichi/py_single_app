@@ -20,11 +20,19 @@ line_obj = "=" * 30
 
 
 # ======================================
-# プログラム実行日 YYYY/MM/DD
-date_obj = date.today()
-today_obj = date_obj.strftime("%Y/%m/%d")
-print(f"今日の日付:{today_obj}")
-print(line_obj)
+# クラス定義
+class Info:
+    today_date = date.today()
+    date_obj = today_date.strftime("%Y/%m/%d")
+
+    @staticmethod
+    def date_info():
+        # プログラム実行日 YYYY/MM/DD
+        print(f"当日:\n{Info.date_obj}")
+
+
+# 静的メソッド
+Info.date_info()
 
 
 # ======================================
@@ -146,6 +154,9 @@ def write_file(save_obj, save_path, msg):
 
 # ========================================
 def get_save_obj():
+    # インスタンス生成
+    info = Info()
+
     conn, save_path = get_path()
     get_db_obj(conn)
     # 登録日 YYYY-MM-DD
@@ -153,7 +164,7 @@ def get_save_obj():
     search_obj = conn.execute(my_obj).fetchall()
 
     main_list = get_main_list(
-        f"用語検索日:{today_obj}",
+        f"用語検索日:{info.date_obj}",
         line_obj,
         "1.Google(完全一致/PDF)\n2.Youtube(動画タイトル)",
         line_obj,
