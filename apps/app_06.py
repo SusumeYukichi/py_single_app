@@ -16,10 +16,21 @@ python3 app_06.py day_task.txt
 # 区切線
 line_obj = "=" * 30
 
-# プログラム実行日 YYYY/MM/DD
-date_obj = date.today()
-today_obj = date_obj.strftime("%Y/%m/%d")
-print(f"{line_obj}\n今日の日付:\n{today_obj}\n{line_obj}")
+
+# ======================================
+# クラス定義
+class Info:
+    today_date = date.today()
+    date_obj = today_date.strftime("%Y/%m/%d")
+
+    @staticmethod
+    def date_info():
+        # プログラム実行日 YYYY/MM/DD
+        print(f"当日:\n{Info.date_obj}")
+
+
+# 静的メソッド
+Info.date_info()
 
 
 # ======================================
@@ -48,10 +59,12 @@ def get_common_task(*args):
 
 
 def get_common_info(func):
+    # インスタンス生成
+    info = Info()
 
     return func(
         "<設定日>",
-        today_obj,
+        info.date_obj,
         line_obj,
         "<共通タスク>",
         "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
