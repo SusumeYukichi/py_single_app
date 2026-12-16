@@ -12,38 +12,38 @@ python3 app_06.py day_task.txt
 <出力ファイル名指定>:day_task.txt
 """
 
-# ======================================
-# 区切線
-line_obj = "=" * 30
-
 
 # ======================================
 # クラス定義
 class Info:
     today_date = date.today()
     date_obj = today_date.strftime("%Y/%m/%d")
+    dir_path = Path(__file__).parent
 
     @staticmethod
     def date_info():
         # プログラム実行日 YYYY/MM/DD
         print(f"当日:\n{Info.date_obj}")
 
+    def save_path(self, info="コマンドライン引数を設定してください."):
+        if sys.argv[1] == "day_task.txt":
+            save_path = Info.dir_path / sys.argv[1]
+        else:
+            sys.exit(f"{info}プログラムを終了します.")
 
-# 静的メソッド
-Info.date_info()
+        return save_path
 
 
 # ======================================
-# 出力先パス取得
-def get_path(name="コマンドライン引数"):
-    dir_path = Path(__file__).parent
-    if sys.argv[1] == "day_task.txt":
-        save_path = dir_path / sys.argv[1]
-    else:
-        info = f"{name}を設定してください."
-        sys.exit(f"{info}プログラムを終了します.")
+# 静的メソッド
+Info.date_info()
 
-    return save_path
+# インスタンス生成
+info = Info()
+
+# ======================================
+# 区切線
+line_obj = "=" * 30
 
 
 # ========================================
@@ -59,8 +59,6 @@ def get_common_task(*args):
 
 
 def get_common_info(func):
-    # インスタンス生成
-    info = Info()
 
     return func(
         "<設定日>",
@@ -129,26 +127,28 @@ def get_lib_info(func):
 # ========================================
 # タスク保存
 def write_file(save_obj, save_path):
-    with open(save_path, "w", encoding="utf-8") as file:
+    with open(save_path, mode="w", encoding="utf-8") as file:
         file.write(save_obj)
 
 
 # ========================================
 # プログラム実行結果
 def get_save_obj():
-    save_path = get_path()
     main_list = get_common_info(get_common_task)
     save_obj = get_new_task(main_list, msg="<追加タスク>")
 
-    return save_obj, save_path
+    return save_obj
 
 
 # ========================================
 # 機能の集約
 def main():
     get_lib_info(get_my_dict)
-    save_obj, save_path = get_save_obj()
-    write_file(save_obj, save_path)
+
+    write_file(
+        save_obj=get_save_obj(),
+        save_path=info.save_path(),
+    )
 
 
 # ========================================
