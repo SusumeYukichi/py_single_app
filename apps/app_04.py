@@ -5,9 +5,23 @@ from datetime import date
 
 # ======================================
 # クラス定義
+class Info:
+    today_date = date.today()
+    date_obj = today_date.strftime("%Y/%m/%d")
+
+    @staticmethod
+    def date_info():
+        # プログラム実行日 YYYY/MM/DD
+        print(f"当日:\n{Info.date_obj}")
+
+
+# 静的メソッド
+Info.date_info()
+
+
+# ======================================
+# クラス定義
 class Article:
-    # プログラム実行日 YYYY/MM/DD
-    today = date.today()
     element = "<記事見出し・本文・URL・#タグ>"
     element_list = (
         "---<記事見出し>---",
@@ -20,14 +34,11 @@ class Article:
     msg_02 = "2.終了する場合はEnter入力してください."
     year = "2026"
 
-    def get_today_date(self):
-        print(f"今日の日付:\n{self.today.strftime('%Y/%m/%d')}")
-
 
 # ======================================
 # インスタンス生成
 my_article = Article()
-my_article.get_today_date()
+
 
 # ======================================
 # 区切線
