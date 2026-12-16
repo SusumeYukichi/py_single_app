@@ -2,27 +2,35 @@ import sys
 
 import pyperclip
 
-# ======================================
 
+# ======================================
+# クラス定義
+class Paste:
+    paste_obj = pyperclip.paste()
+
+    def get_paste_obj(self, info="<テキスト選択>"):
+        if self.paste_obj == "":
+            sys.exit(f"{info}が必要です プログラムを終了します")
+        else:
+            paste_obj = self.paste_obj
+
+        return paste_obj
+
+
+# ======================================
+# インスタンス生成
+paste = Paste()
+
+# ======================================
 # 区切線
 line_obj = "=" * 30
 
+# ======================================
 # 空のリスト
 new_list = []
 
 
-# ========================================
-# クリップボードの取得処理
-# ========================================
-# オブジェクト取得
-def get_paste_obj(info="<テキスト選択>"):
-    paste_obj = pyperclip.paste()
-    if paste_obj == "":
-        sys.exit(f"{info}が必要です プログラムを終了します")
-
-    return paste_obj
-
-
+# ======================================
 # 記号追加処理
 def get_new_list(list_obj, head_item, info):
     for i, obj in enumerate(list_obj):
@@ -38,20 +46,24 @@ def get_new_list(list_obj, head_item, info):
 
 
 # 記号処理結果
-def get_save_obj():
-    paste_obj = get_paste_obj()
+def get_save_obj(paste_obj):
     list_obj = paste_obj.split("\n")
     save_obj = get_new_list(list_obj, head_item="･", info="記号追加")
-    pyperclip.copy(save_obj)
+    return save_obj
+
+
+# クリップボード貼付処理
+def get_copy_obj(save_obj):
     print(f"{line_obj}\n<貼付可能> <記号含む合計文字数>\n<{len(save_obj)} 文字>")
+    pyperclip.copy(save_obj)
     print(save_obj)
 
 
 # ========================================
 # クリップボードの文字数検証
 # ========================================
-def get_paste_range(func, info):
-    num = len(func())
+def get_paste_range(paste_obj, msg="<選択範囲検証>"):
+    num = len(paste_obj)
     if num >= 400:
         paste_range = "400~"
 
@@ -67,15 +79,18 @@ def get_paste_range(func, info):
     elif 1 <= num < 100:
         paste_range = "1~100"
 
-    print(f"{info} <{paste_range}> です.")
+    print(f"{msg} <{paste_range}> です.")
 
 
 # ========================================
 # 機能の集約
 # ========================================
 def main():
-    get_paste_range(get_paste_obj, info="<選択範囲検証>")
-    get_save_obj()
+
+    paste_obj = paste.get_paste_obj(info="<テキスト選択>")
+    get_paste_range(paste_obj, msg="<選択範囲検証>")
+    save_obj = get_save_obj(paste_obj)
+    get_copy_obj(save_obj)
 
 
 # ========================================
