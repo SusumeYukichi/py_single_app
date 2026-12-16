@@ -5,6 +5,23 @@ from datetime import date
 
 # ======================================
 # クラス定義
+class Info:
+    @staticmethod
+    def date_info():
+        # プログラム実行日 YYYY/MM/DD
+        today_date = date.today()
+        print(f"当日:\n{today_date.strftime('%Y/%m/%d')}")
+        # 昨日 YYYY/MM/DD
+        previous_date = datetime.datetime.now() - datetime.timedelta(days=1)
+        print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
+
+
+# 静的メソッド
+Info.date_info()
+
+
+# ======================================
+# クラス定義
 class Index:
     # <指標> <インプレッション> (投稿記事表示回数を想定)
     imp = "<インプレッション>"
@@ -12,14 +29,15 @@ class Index:
     pag = "<ページビュー>"
 
 
+# ======================================
 # インスタンス生成
+# ======================================
 index = Index()
 
-# 区切線
-line_obj = "=" * 30
 
 # ======================================
 # 無名関数
+# ======================================
 
 # 前日差分　絶対値表示
 subtract = lambda a, b: abs(a - b)
@@ -27,18 +45,8 @@ subtract = lambda a, b: abs(a - b)
 ratio = lambda a, b: round(a / b, 2)
 
 # ======================================
-
-# プログラム実行日 YYYY/MM/DD
-today_date = date.today()
-print(f"{line_obj}\n今日の日付:\n{today_date.strftime('%Y/%m/%d')}")
-
-# ======================================
-
-# 昨日 YYYY/MM/DD
-previous_date = datetime.datetime.now() - datetime.timedelta(days=1)
-print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
-
-# ======================================
+# 区切線
+line_obj = "=" * 30
 
 
 # ========================================
