@@ -11,44 +11,55 @@ python3 app_02.py sample.txt output.txt
 引数-3:出力先
 """
 
-# ======================================
 
+# ======================================
+# クラス定義
+class Info:
+    # パス定義
+    dir_path = Path(__file__).parent
+
+    name = "コマンドライン引数を設定してください."
+
+    # ファイルパス 取得
+    def file_path(self):
+        if sys.argv[1] == "sample.txt":
+            file_path = Info.dir_path / sys.argv[1]
+        else:
+            sys.exit(f"{Info.name} プログラムを終了します")
+
+        return file_path
+
+    # 保存先パス 取得
+    def save_path(self):
+        save_path = Info.dir_path / sys.argv[2]
+
+        return save_path
+
+
+# ======================================
+# インスタンス生成
+path_obj = Info()
+
+# ======================================
 # 区切線
 line_obj = "=" * 30
 
 # 空のリスト
 new_list = []
 
-# ======================================
-
-
-# ファイルパス 取得
-def get_path(name="コマンドライン引数"):
-    dir_path = Path(__file__).parent
-    if sys.argv[1] == "sample.txt" and sys.argv[2] == "output.txt":
-        file_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
-    else:
-        info = f"{name}を設定してください."
-        sys.exit(f"{info} プログラムを終了します")
-
-    return file_path, save_path
-
 
 # ファイル取得
-def read_file(file_path, name="<ファイル読込>"):
+def read_file(file_path, info="<ファイルが存在しません>"):
     try:
-        with open(file_path, encoding="utf-8") as file:
+        with open(file_path, mode="r", encoding="utf-8") as file:
             read_obj = file.read()
 
             # 空行削除
             if read_obj.endswith("\n"):
                 read_obj = read_obj.rstrip("\n")
-            else:
-                pass
 
     # 例外処理 読込ファイル検証
     except FileNotFoundError:
-        info = f"{name}が存在しません."
         sys.exit(f"{info}プログラムを終了します.")
 
     return read_obj
@@ -74,8 +85,8 @@ def get_new_list(list_obj, name="<整形処理>"):
 
 
 # ファイル出力
-def write_file(save_obj, save_path, info):
-    with open(save_path, "w", encoding="utf-8") as file:
+def write_file(save_obj, info):
+    with open(path_obj.save_path(), mode="w", encoding="utf-8") as file:
         file.write(save_obj)
         print(f"{info} <完了>")
 
@@ -86,30 +97,36 @@ def write_file(save_obj, save_path, info):
 
 
 def file_info(file_path, info):
-    print(f"{line_obj}\n{info} 表示\n{line_obj}")
     with open(file_path, encoding="utf-8") as file:
         for i, line in enumerate(file):
             line = line.rstrip("\n")
             print(f"{i + 1}.({len(line)}文字)\n{line}")
+    print(f"{line_obj}\n{info} <表示完了>\n{line_obj}")
 
 
 # ========================================
 # プログラム実行結果
 def get_save_obj():
-    file_path, save_path = get_path()
-    file_info(file_path, info="<ファイル情報> 行数・1行あたりの文字数")
-    read_obj = read_file(file_path)
+    read_obj = read_file(file_path=path_obj.file_path())
     list_obj = get_list_obj(read_obj)
     save_obj = get_new_list(list_obj)
 
-    return save_path, save_obj
+    return save_obj
 
 
 # ========================================
 # 機能の集約
 def main():
-    save_path, save_obj = get_save_obj()
-    write_file(save_obj, save_path, info="<ファイル出力処理>")
+
+    file_info(
+        file_path=path_obj.file_path(),
+        info="行数・1行あたりの文字数",
+    )
+
+    write_file(
+        save_obj=get_save_obj(),
+        info="<ファイル出力処理>",
+    )
 
 
 # ========================================
