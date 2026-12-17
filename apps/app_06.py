@@ -1,3 +1,4 @@
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -22,6 +23,7 @@ class Info:
     today_date = date.today()
     date_obj = today_date.strftime("%Y/%m/%d")
     dir_path = Path(__file__).parent
+    json_path = "lib_data.json"
 
     @staticmethod
     def date_info():
@@ -123,33 +125,22 @@ def write_file(save_obj, save_path):
 
 
 # ========================================
-# タスク追加時の参照先　Pythonライブラリ一覧 (辞書型)
-def get_my_dict(**kwargs):
-    for key, value in kwargs.items():
-        print(f"<{key}操作>:{value}")
+# Pythonライブラリ一覧　dict型
+def get_lib_info():
+    with open(info.json_path, mode="r") as fp:
+        r = json.load(fp)
 
-
-# 関数オブジェクト呼び出し
-def get_lib_info(func):
-    print("<Pythonライブラリ一覧>")
-
-    return func(
-        クリップボード="pyperclip",
-        検索と置換="re",
-        フォルダ="pathlib・os",
-        コマンド="sys",
-        URL="webbrowser",
-        日時="datetime",
-        Excel="openpyxl",
-        PDF="pypdf",
-        データベース="sqlite3",
-    )
+    # 外側のfor文
+    for value in r.values():
+        # 内側のfor文
+        for i, item in enumerate(value):
+            print(f"|{1 + i}.|{item}|")
 
 
 # ========================================
 # 機能の集約
 def main():
-    get_lib_info(get_my_dict)
+    get_lib_info()
 
     write_file(
         save_obj=get_save_obj(),
