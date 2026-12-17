@@ -1,18 +1,30 @@
-import sys
-
 import pyperclip
 
 
 # ======================================
 # クラス定義
 class Paste:
-    paste_obj = pyperclip.paste()
+    def get_paste_obj(self):
+        paste_obj = pyperclip.paste()
 
-    def get_paste_obj(self, info="<テキスト選択>"):
-        if self.paste_obj == "":
-            sys.exit(f"{info}が必要です プログラムを終了します")
-        else:
-            paste_obj = self.paste_obj
+        # クリップボードの文字数検証
+        num = len(paste_obj)
+        if num >= 400:
+            paste_range = "400~"
+
+        elif 300 <= num < 400:
+            paste_range = "300~400"
+
+        elif 200 <= num < 300:
+            paste_range = "200~300"
+
+        elif 100 <= num < 200:
+            paste_range = "100~200"
+
+        elif 1 <= num < 100:
+            paste_range = "1~100"
+
+        print(f"<選択範囲検証> <{paste_range}> です.")
 
         return paste_obj
 
@@ -60,35 +72,10 @@ def get_copy_obj(save_obj):
 
 
 # ========================================
-# クリップボードの文字数検証
-# ========================================
-def get_paste_range(paste_obj, msg="<選択範囲検証>"):
-    num = len(paste_obj)
-    if num >= 400:
-        paste_range = "400~"
-
-    elif 300 <= num < 400:
-        paste_range = "300~400"
-
-    elif 200 <= num < 300:
-        paste_range = "200~300"
-
-    elif 100 <= num < 200:
-        paste_range = "100~200"
-
-    elif 1 <= num < 100:
-        paste_range = "1~100"
-
-    print(f"{msg} <{paste_range}> です.")
-
-
-# ========================================
 # 機能の集約
 # ========================================
 def main():
-
-    paste_obj = paste.get_paste_obj(info="<テキスト選択>")
-    get_paste_range(paste_obj, msg="<選択範囲検証>")
+    paste_obj = paste.get_paste_obj()
     save_obj = get_save_obj(paste_obj)
     get_copy_obj(save_obj)
 
