@@ -13,9 +13,6 @@ python3 app_06.py day_task.txt
 <出力ファイル名指定>:day_task.txt
 """
 
-# 区切線
-line_obj = "=" * 30
-
 
 # ======================================
 # クラス定義
@@ -39,13 +36,9 @@ class Info:
         return save_path
 
 
-# 静的メソッド
-Info.date_info()
-
-
 # ======================================
 # クラス定義
-class Copy:
+class Task:
     def __init__(self):
         self.new_list = []
 
@@ -53,6 +46,11 @@ class Copy:
         for task in args:
             obj = task
             self.new_list.append(obj)
+
+        with open("my_data.json", mode="r") as fp:
+            r = json.load(fp)
+            for value in r["content"]:
+                self.new_list.append(value)
 
         return self.new_list
 
@@ -64,6 +62,7 @@ class AddTask:
         self.new_list = []
 
     def get_new_list(self, msg="<追加タスク>"):
+        self.new_list.append(f"{msg}")
         try:
             print(f"{msg}は5行まで追加可能です.")
             for num in range(1, 6):
@@ -83,31 +82,29 @@ class AddTask:
 
 
 # ========================================
+# 静的メソッド
+Info.date_info()
+
+# ========================================
 # インスタンス生成
 info = Info()
-common_task = Copy()
+task_01 = Task()
 add_task = AddTask()
 
-
+# 区切線
+line_obj = "=" * 30
 # ========================================
 
 
 def get_save_obj():
 
-    common_list = common_task.get_new_list(
+    common_list = task_01.get_new_list(
         "<設定日>",
         Info.date_obj,
-        line_obj,
         "<共通タスク>",
-        "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
-        "公開作業:Github・Note・Youtube",
-        "コード整理:関数化・データ構造化",
-        "分析作業:Noteのダッシュボード確認・前日比・差分集計",
-        line_obj,
-        "<追加タスク>",
     )
 
-    add_list = add_task.get_new_list()
+    add_list = add_task.get_new_list(msg="<追加タスク>")
 
     # 共通タスク + 追加タスク
     task_list = common_list + add_list
@@ -140,6 +137,7 @@ def get_lib_info():
 # ========================================
 # 機能の集約
 def main():
+
     get_lib_info()
 
     write_file(
