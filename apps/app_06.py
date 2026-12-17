@@ -12,6 +12,9 @@ python3 app_06.py day_task.txt
 <出力ファイル名指定>:day_task.txt
 """
 
+# 区切線
+line_obj = "=" * 30
+
 
 # ======================================
 # クラス定義
@@ -34,35 +37,64 @@ class Info:
         return save_path
 
 
-# ======================================
 # 静的メソッド
 Info.date_info()
 
-# インスタンス生成
-info = Info()
 
 # ======================================
-# 区切線
-line_obj = "=" * 30
+# クラス定義
+class Copy:
+    def __init__(self):
+        self.new_list = []
+
+    def get_new_list(self, *args):
+        for task in args:
+            obj = task
+            self.new_list.append(obj)
+
+        return self.new_list
+
+
+# ======================================
+# クラス定義
+class AddTask:
+    def __init__(self):
+        self.new_list = []
+
+    def get_new_list(self, msg="<追加タスク>"):
+        try:
+            print(f"{msg}は5行まで追加可能です.")
+            for num in range(1, 6):
+                print(f"{msg}が無ければEnterキー入力を押してください.")
+                input_obj = input(">")
+                if input_obj == "":
+                    input_obj = "-"
+                self.new_list.append(f"{num}件目:{input_obj}")
+                print(f"{num}件目: 処理完了")
+
+        # 例外処理
+        except KeyboardInterrupt:
+            info = "入力をやり直してください."
+            sys.exit(f"{info}プログラムを終了します")
+
+        return self.new_list
 
 
 # ========================================
-# 共通タスク生成に関するコード
+# インスタンス生成
+info = Info()
+common_task = Copy()
+add_task = AddTask()
+
+
 # ========================================
-def get_common_task(*args):
-    main_list = []
-    for task in args:
-        common_task = task
-        main_list.append(common_task)
-
-    return main_list
 
 
-def get_common_info(func):
+def get_save_obj():
 
-    return func(
+    common_list = common_task.get_new_list(
         "<設定日>",
-        info.date_obj,
+        Info.date_obj,
         line_obj,
         "<共通タスク>",
         "アプリ製作:アイデア言語化・要件定義・コーディング・動作検証",
@@ -73,34 +105,24 @@ def get_common_info(func):
         "<追加タスク>",
     )
 
+    add_list = add_task.get_new_list()
 
-# ========================================
-# タスク追加に関するコード
-# ========================================
-def get_new_task(main_list, msg):
-    try:
-        # 空リスト
-        new_list = []
-        print(f"{msg}は5行まで追加可能です.")
-        for num in range(1, 6):
-            print(f"{msg}が無ければEnterキー入力を押してください.")
-            input_obj = input(">")
-            if input_obj == "":
-                input_obj = "-"
-            new_list.append(f"{num}件目:{input_obj}")
-            print(f"{num}件目: 処理完了")
+    # 共通タスク + 追加タスク
+    task_list = common_list + add_list
 
-    # 例外処理
-    except KeyboardInterrupt:
-        info = "入力をやり直してください."
-        sys.exit(f"{info}プログラムを終了します")
-
-    main_list.extend(new_list)
-    save_obj = "\n".join(main_list)
+    save_obj = "\n".join(task_list)
 
     return save_obj
 
 
+# ========================================
+# タスク保存
+def write_file(save_obj, save_path):
+    with open(save_path, mode="w", encoding="utf-8") as file:
+        file.write(save_obj)
+
+
+# ========================================
 # タスク追加時の参照先　Pythonライブラリ一覧 (辞書型)
 def get_my_dict(**kwargs):
     for key, value in kwargs.items():
@@ -122,22 +144,6 @@ def get_lib_info(func):
         PDF="pypdf",
         データベース="sqlite3",
     )
-
-
-# ========================================
-# タスク保存
-def write_file(save_obj, save_path):
-    with open(save_path, mode="w", encoding="utf-8") as file:
-        file.write(save_obj)
-
-
-# ========================================
-# プログラム実行結果
-def get_save_obj():
-    main_list = get_common_info(get_common_task)
-    save_obj = get_new_task(main_list, msg="<追加タスク>")
-
-    return save_obj
 
 
 # ========================================
