@@ -15,43 +15,36 @@ python3 app_02.py sample.txt output.txt
 # ======================================
 # クラス定義
 class Info:
-    # パス定義
-    dir_path = Path(__file__).parent
-
-    name = "コマンドライン引数を設定してください."
-
     # ファイルパス 取得
-    def file_path(self):
+    @staticmethod
+    def file_path(info="コマンドライン引数を設定してください."):
         if sys.argv[1] == "sample.txt":
-            file_path = Info.dir_path / sys.argv[1]
+            file_path = Path(__file__).parent / sys.argv[1]
         else:
-            sys.exit(f"{Info.name} プログラムを終了します")
+            sys.exit(f"{info} プログラムを終了します")
 
         return file_path
 
     # 保存先パス 取得
-    def save_path(self):
-        save_path = Info.dir_path / sys.argv[2]
+    @staticmethod
+    def save_path():
+        save_path = Path(__file__).parent / sys.argv[2]
 
         return save_path
 
 
 # ======================================
-# インスタンス生成
-path_obj = Info()
-
-# ======================================
+# 空のリスト
+new_list = []
 # 区切線
 line_obj = "=" * 30
 
-# 空のリスト
-new_list = []
-
 
 # ファイル取得
-def read_file(file_path, info="<ファイルが存在しません>"):
+def read_file(info="<ファイルが存在しません>"):
     try:
-        with open(file_path, mode="r", encoding="utf-8") as file:
+        # 静的メソッド
+        with open(Info.file_path(), mode="r", encoding="utf-8") as file:
             read_obj = file.read()
 
             # 空行削除
@@ -85,8 +78,9 @@ def get_new_list(list_obj, name="<整形処理>"):
 
 
 # ファイル出力
-def write_file(save_obj, info):
-    with open(path_obj.save_path(), mode="w", encoding="utf-8") as file:
+def write_file(save_obj, info="テキスト保存"):
+    # 静的メソッド
+    with open(Info.save_path(), mode="w", encoding="utf-8") as file:
         file.write(save_obj)
         print(f"{info} <完了>")
 
@@ -96,8 +90,8 @@ def write_file(save_obj, info):
 # ======================================
 
 
-def file_info(file_path, info):
-    with open(file_path, encoding="utf-8") as file:
+def file_info(info):
+    with open(Info.file_path(), mode="r", encoding="utf-8") as file:
         for i, line in enumerate(file):
             line = line.rstrip("\n")
             print(f"{i + 1}.({len(line)}文字)\n{line}")
@@ -107,7 +101,7 @@ def file_info(file_path, info):
 # ========================================
 # プログラム実行結果
 def get_save_obj():
-    read_obj = read_file(file_path=path_obj.file_path())
+    read_obj = read_file()
     list_obj = get_list_obj(read_obj)
     save_obj = get_new_list(list_obj)
 
@@ -117,11 +111,7 @@ def get_save_obj():
 # ========================================
 # 機能の集約
 def main():
-
-    file_info(
-        file_path=path_obj.file_path(),
-        info="行数・1行あたりの文字数",
-    )
+    file_info(info="行数・1行あたりの文字数")
 
     write_file(
         save_obj=get_save_obj(),
@@ -132,11 +122,3 @@ def main():
 # ========================================
 # プログラム実行
 main()
-
-# ======================================
-# コマンドサンプル-1
-# ======================================
-"""
-python3 app_02.py sample
-python3 app_02.py sample.txt output
-"""
