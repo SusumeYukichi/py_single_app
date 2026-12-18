@@ -16,24 +16,14 @@ python3 app_06.py day_task.txt
 
 # ======================================
 # クラス定義
-class Info:
-    today_date = date.today()
-    date_obj = today_date.strftime("%Y/%m/%d")
-    dir_path = Path(__file__).parent
-    json_path = "lib_data.json"
+class Today:
+    today_obj = date.today()
+    # プログラム実行日 YYYY/MM/DD
+    date_01 = today_obj.strftime("%Y/%m/%d")
 
     @staticmethod
-    def date_info():
-        # プログラム実行日 YYYY/MM/DD
-        print(f"当日:\n{Info.date_obj}")
-
-    def save_path(self, info="コマンドライン引数を設定してください."):
-        if sys.argv[1] == "day_task.txt":
-            save_path = Info.dir_path / sys.argv[1]
-        else:
-            sys.exit(f"{info}プログラムを終了します.")
-
-        return save_path
+    def today_info():
+        print(f"当日:{Today.date_01}")
 
 
 # ======================================
@@ -42,12 +32,10 @@ class Task:
     def __init__(self):
         self.new_list = []
 
-    def get_new_list(self, *args):
-        for task in args:
-            obj = task
-            self.new_list.append(obj)
+    def get_new_list(self, today, msg):
+        self.new_list.append(f"作成日:{today}\n{msg}")
 
-        with open("my_data.json", mode="r") as fp:
+        with open("my_data.json", mode="r", encoding="utf-8") as fp:
             r = json.load(fp)
             for value in r["content"]:
                 self.new_list.append(value)
@@ -62,7 +50,7 @@ class AddTask:
         self.new_list = []
 
     def get_new_list(self, msg="<追加タスク>"):
-        self.new_list.append(f"{msg}")
+        self.new_list.append(msg)
         try:
             print(f"{msg}は5行まで追加可能です.")
             for num in range(1, 6):
@@ -83,28 +71,27 @@ class AddTask:
 
 # ========================================
 # 静的メソッド
-Info.date_info()
+Today.today_info()
 
-# ========================================
 # インスタンス生成
-info = Info()
 task_01 = Task()
 add_task = AddTask()
 
 # 区切線
 line_obj = "=" * 30
+
+
 # ========================================
-
-
+# タスク生成
 def get_save_obj():
-
     common_list = task_01.get_new_list(
-        "<設定日>",
-        Info.date_obj,
-        "<共通タスク>",
+        today=Today.date_01,
+        msg="<共通タスク>",
     )
 
-    add_list = add_task.get_new_list(msg="<追加タスク>")
+    add_list = add_task.get_new_list(
+        msg="<追加タスク>",
+    )
 
     # 共通タスク + 追加タスク
     task_list = common_list + add_list
@@ -115,16 +102,9 @@ def get_save_obj():
 
 
 # ========================================
-# タスク保存
-def write_file(save_obj, save_path):
-    with open(save_path, mode="w", encoding="utf-8") as file:
-        file.write(save_obj)
-
-
-# ========================================
 # Pythonライブラリ一覧　dict型
 def get_lib_info():
-    with open(info.json_path, mode="r") as fp:
+    with open("lib_data.json", mode="r", encoding="utf-8") as fp:
         r = json.load(fp)
 
     # 外側のfor文
@@ -135,6 +115,23 @@ def get_lib_info():
 
 
 # ========================================
+# パス取得
+def save_path(info="コマンドライン引数を設定してください."):
+    if sys.argv[1] == "day_task.txt":
+        save_path = Path(__file__).parent / sys.argv[1]
+    else:
+        sys.exit(f"{info}プログラムを終了します.")
+
+    return save_path
+
+
+# タスク保存
+def write_file(save_obj, save_path):
+    with open(save_path, mode="w", encoding="utf-8") as file:
+        file.write(save_obj)
+
+
+# ========================================
 # 機能の集約
 def main():
 
@@ -142,7 +139,7 @@ def main():
 
     write_file(
         save_obj=get_save_obj(),
-        save_path=info.save_path(),
+        save_path=save_path(),
     )
 
 
@@ -150,20 +147,8 @@ def main():
 # プログラム実行
 main()
 
-# ======================================
-# テキストサンプル-1
-# ======================================
+# ========================================
+# テキストサンプル
 """
-ローカル環境のフォルダ整理.
-新規のライブラリについて情報整理.
-Noteの投稿記事表記揺れチェック.
-AIのプロンプト情報整理.
 技術書の再読.
-"""
-# ======================================
-# テキストサンプル-2
-# ======================================
-"""
-ローカル環境のフォルダ整理.
-<データベース操作>:sqlite3に関する情報整理
 """
