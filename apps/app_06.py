@@ -13,6 +13,10 @@ python3 app_06.py day_task.txt
 <出力ファイル名指定>:day_task.txt
 """
 
+# ======================================
+# 区切線
+line_obj = "=" * 30
+
 
 # ======================================
 # クラス定義
@@ -48,7 +52,8 @@ class Task:
     def get_new_list(self, today, msg):
         self.new_list.append(f"作成日:{today}\n{msg}")
 
-        with open("my_data.json", mode="r", encoding="utf-8") as fp:
+        json_dir = Path(__file__).parent / "my_json"
+        with open(json_dir / "task.json", mode="r", encoding="utf-8") as fp:
             r = json.load(fp)
             for value in r["content"]:
                 self.new_list.append(value)
@@ -83,20 +88,13 @@ class AddTask:
 
 
 # ========================================
-# 静的メソッド
-Today.today_info()
-
-# インスタンス生成
-task_01 = Task()
-add_task = AddTask()
-
-# 区切線
-line_obj = "=" * 30
-
-
-# ========================================
 # タスク生成
 def get_save_obj():
+
+    # インスタンス生成
+    task_01 = Task()
+    add_task = AddTask()
+
     common_list = task_01.get_new_list(
         today=Today.date_01,
         msg="<共通タスク>",
@@ -116,8 +114,8 @@ def get_save_obj():
 
 # ========================================
 # Pythonライブラリ一覧　dict型
-def get_lib_info():
-    with open("lib_data.json", mode="r", encoding="utf-8") as fp:
+def get_lib_info(json_dir):
+    with open(json_dir / "lib.json", mode="r", encoding="utf-8") as fp:
         r = json.load(fp)
 
     # 外側のfor文
@@ -137,7 +135,11 @@ def write_file(save_obj):
 # ========================================
 # 機能の集約
 def main():
-    get_lib_info()
+    # 静的メソッド
+    Today.today_info()
+    # パス定義
+    json_dir = Path(__file__).parent / "my_json"
+    get_lib_info(json_dir)
     write_file(save_obj=get_save_obj())
 
 
