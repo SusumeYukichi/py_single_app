@@ -16,6 +16,19 @@ python3 app_06.py day_task.txt
 
 # ======================================
 # クラス定義
+class Info:
+    # 保存先パス 取得
+    @staticmethod
+    def save_path():
+        task_dir = Path(__file__).parent / "task"
+        task_dir.mkdir(exist_ok=True)
+        save_path = task_dir / sys.argv[1]
+
+        return save_path
+
+
+# ======================================
+# クラス定義
 class Today:
     today_obj = date.today()
     # プログラム実行日 YYYY/MM/DD
@@ -80,10 +93,6 @@ add_task = AddTask()
 # 区切線
 line_obj = "=" * 30
 
-# パス定義
-task_dir = Path(__file__).parent / "task"
-# ========================================
-
 
 # ========================================
 # タスク生成
@@ -119,42 +128,17 @@ def get_lib_info():
 
 
 # ========================================
-# ディレクトリ新規作成
-def get_task_dir():
-    try:
-        task_dir.mkdir()
-        print("ディレクトリ作成")
-    except FileExistsError:
-        print("すでにタスクのフォルダは存在します.")
-
-
-# ========================================
-# パス取得
-def save_path(info="コマンドライン引数を設定してください."):
-    if sys.argv[1] == "day_task.txt":
-        save_path = task_dir / sys.argv[1]
-    else:
-        sys.exit(f"{info}プログラムを終了します.")
-
-    return save_path
-
-
-# ========================================
 # タスク保存
-def write_file(save_obj, save_path):
-    with open(save_path, mode="w", encoding="utf-8") as file:
+def write_file(save_obj):
+    with open(Info.save_path(), mode="w", encoding="utf-8") as file:
         file.write(save_obj)
 
 
 # ========================================
 # 機能の集約
 def main():
-    get_task_dir()
     get_lib_info()
-    write_file(
-        save_obj=get_save_obj(),
-        save_path=save_path(),
-    )
+    write_file(save_obj=get_save_obj())
 
 
 # ========================================
