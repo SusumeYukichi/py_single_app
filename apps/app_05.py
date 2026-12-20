@@ -19,7 +19,7 @@ line_obj = "=" * 30
 
 # ======================================
 # テーブル定義
-create_table_sql = """
+create_table = """
     CREATE TABLE IF NOT EXISTS my_words
     (
         date TEXT,
@@ -36,6 +36,13 @@ my_obj = """
     SELECT * FROM my_words;
 """
 
+# 登録する用語
+word_list = [
+    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
+    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
+    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
+]
+
 
 # ======================================
 # クラス定義
@@ -49,40 +56,38 @@ class Today:
         print("当日:", {Today.date_01})
 
 
-# ファイルパス 取得
-def get_path(name="コマンドライン引数"):
-    if sys.argv[1] == "db.sqlite":
-        db_path = Path(__file__).parent / sys.argv[1]
-        conn = sqlite3.connect(db_path, isolation_level=None)
-        conn.execute(create_table_sql)
-    else:
-        info = f"{name}を設定してください."
-        sys.exit(f"{info}プログラムを終了します.")
+# クラス定義
+class DB:
+    # ファイルパス 取得
+    def file_path(info="コマンドライン引数を設定してください."):
+        if sys.argv[1] == "db.sqlite":
+            db_path = Path(__file__).parent / sys.argv[1]
+        else:
+            sys.exit(f"{info} プログラムを終了します")
 
-    return conn
+        conn = sqlite3.connect(db_path, isolation_level=None)
+
+        return conn
+
+
+# ========================================
+# インスタンス生成
+db_01 = DB()
 
 
 # ========================================
 # データベース操作に関するコード
 # ========================================
-
-word_list = [
-    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
-    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
-    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
-]
-
-
-# Connection_objの取得
-def get_db_obj(conn, name="既に用語は登録済です."):
+def get_db_obj(conn):
     try:
         i = 0
         for i, word in enumerate(word_list):
-            print(f"{i + 1}.用語登録開始")
             conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
+            print(f"{i + 1}. 用語登録完了")
 
+    # 例外処理
     except sqlite3.IntegrityError:
-        print(f"{line_obj}\n{name}\n{line_obj}")
+        pass
 
 
 # ========================================
@@ -140,10 +145,19 @@ def write_file(save_obj, new_dir, msg="ファイル出力を開始したい場�
 
 
 # ========================================
-def get_save_obj():
-    conn = get_path()
+# データベース操作 (用語の登録と列検索)
+def db_search():
+    conn = db_01.file_path()
+    conn.execute(create_table)
     get_db_obj(conn)
+
     search_obj = conn.execute(my_obj).fetchall()
+    return search_obj
+
+
+# ========================================
+def get_save_obj():
+    search_obj = db_search()
 
     main_list = get_main_list(
         f"用語検索日:{Today.date_01}",
@@ -159,19 +173,16 @@ def get_save_obj():
     new_dir.mkdir(exist_ok=True)
     write_file(save_obj, new_dir)
 
-    return conn
-
 
 # ========================================
 # 機能の集約
 def main():
     # 静的メソッド
     Today.today_info()
-
-    conn = get_save_obj()
+    get_save_obj()
+    conn = db_01.file_path()
     conn.close()
-    info = f"{line_obj}\nデータベース接続終了\n{line_obj}"
-    sys.exit(info)
+    sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
 
 
 # ========================================
