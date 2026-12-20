@@ -7,10 +7,9 @@ from pathlib import Path
 
 """
 <実行コマンド>
-python3 app_05.py db.sqlite db.txt
+python3 app_05.py db.sqlite
 <詳細>
 引数-2:データベース読込先
-引数-3:出力先
 """
 
 # ======================================
@@ -18,21 +17,7 @@ python3 app_05.py db.sqlite db.txt
 # 区切線
 line_obj = "=" * 30
 
-
 # ======================================
-# クラス定義
-class Today:
-    today_obj = date.today()
-    # プログラム実行日 YYYY/MM/DD
-    date_01 = today_obj.strftime("%Y/%m/%d")
-
-    @staticmethod
-    def today_info():
-        print(f"当日:{Today.date_01}")
-
-
-# ======================================
-
 # テーブル定義
 create_table_sql = """
     CREATE TABLE IF NOT EXISTS my_words
@@ -46,26 +31,35 @@ create_table_sql = """
 """
 
 # ======================================
-
+# 列の検索
 my_obj = """
     SELECT * FROM my_words;
 """
 
+
 # ======================================
+# クラス定義
+class Today:
+    today_obj = date.today()
+    # プログラム実行日 YYYY/MM/DD
+    date_01 = today_obj.strftime("%Y/%m/%d")
+
+    @staticmethod
+    def today_info():
+        print("当日:", {Today.date_01})
 
 
-# ファイルパス 取得 (読込先・出力先)
+# ファイルパス 取得
 def get_path(name="コマンドライン引数"):
-    dir_path = Path(__file__).parent
-    if sys.argv[1] == "db.sqlite" and sys.argv[2] == "db.txt":
-        db_path, save_path = dir_path / sys.argv[1], dir_path / sys.argv[2]
+    if sys.argv[1] == "db.sqlite":
+        db_path = Path(__file__).parent / sys.argv[1]
         conn = sqlite3.connect(db_path, isolation_level=None)
         conn.execute(create_table_sql)
     else:
         info = f"{name}を設定してください."
         sys.exit(f"{info}プログラムを終了します.")
 
-    return conn, save_path
+    return conn
 
 
 # ========================================
@@ -129,23 +123,22 @@ def get_search_list(search_obj, main_list):
 # 保存処理に関するコード
 # ========================================
 # 保存処理の選択 数値入力
-def write_file(save_obj, save_path, msg):
+def write_file(save_obj, msg):
     try:
         print(f"{msg[0]}を開始したい場合は{msg[-1]}してください.")
         task = input(">")
         if task == "1":
+            save_path = Path(__file__).parent / "search.txt"
             with open(save_path, "w", encoding="utf-8") as file:
                 file.write(save_obj)
-            info = f"{msg[0]} 完了."
+                print("完了", {msg[0]})
         else:
-            info = f"{msg[0]} がキャンセルされました."
-
-        print(info)
+            print("保存キャンセル", {msg[0]})
 
     # 例外処理
     except KeyboardInterrupt:
         info = "入力をやり直してください."
-        sys.exit(f"{info}プログラムを終了します")
+        sys.exit(f"{info} プログラムを終了します")
 
 
 # ========================================
@@ -153,7 +146,7 @@ def get_save_obj():
     # インスタンス生成
     info = Today()
 
-    conn, save_path = get_path()
+    conn = get_path()
     get_db_obj(conn)
     # 登録日 YYYY-MM-DD
     print(f"用語の登録日:{date.today()}")
@@ -169,7 +162,6 @@ def get_save_obj():
     save_obj = get_search_list(search_obj, main_list)
     write_file(
         save_obj,
-        save_path,
         msg=[
             "ファイル出力",
             "1を入力",
