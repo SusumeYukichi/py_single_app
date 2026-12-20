@@ -5,15 +5,12 @@ from pathlib import Path
 
 """
 <実行コマンド>
-python3 app_02.py sample.txt output.txt
+python3 app_02.py sample.txt
 <詳細>
 引数-2:読込先
-引数-3:出力先
 """
 
 # ======================================
-# 空のリスト
-new_list = []
 # 区切線
 line_obj = "=" * 30
 
@@ -31,31 +28,49 @@ class Info:
 
         return file_path
 
-    # 保存先パス 取得
+    # ファイル情報取得 ファイル情報 行数・1行あたりの文字数
     @staticmethod
-    def save_path():
-
-        save_path = Path(__file__).parent / "output" / sys.argv[2]
-
-        return save_path
-
-
-# ファイル取得
-def read_file(info="<ファイルが存在しません>"):
-    try:
-        # 静的メソッド
+    def file_info(info="行数・1行あたりの文字数"):
         with open(Info.file_path(), mode="r", encoding="utf-8") as file:
-            read_obj = file.read()
+            for i, line in enumerate(file):
+                line = line.rstrip("\n")
+                print(f"{i + 1}.({len(line)}文字)\n{line}")
+        print(f"{line_obj}\n{info} <表示完了>\n{line_obj}")
 
-            # 空行削除
-            if read_obj.endswith("\n"):
-                read_obj = read_obj.rstrip("\n")
 
-    # 例外処理 読込ファイル検証
-    except FileNotFoundError:
-        sys.exit(f"{info}プログラムを終了します.")
+# ======================================
+# クラス定義
+class Text:
+    def __init__(self):
+        self.new_list = []
 
-    return read_obj
+    # ファイル取得
+    def read_file(info="<ファイルが存在しません>"):
+        try:
+            # 静的メソッド
+            with open(Info.file_path(), mode="r", encoding="utf-8") as file:
+                read_obj = file.read()
+
+                # 空行削除
+                if read_obj.endswith("\n"):
+                    read_obj = read_obj.rstrip("\n")
+
+        # 例外処理 読込ファイル検証
+        except FileNotFoundError:
+            sys.exit(f"{info}プログラムを終了します.")
+
+        return read_obj
+
+    # 記号追加処理
+    def get_new_list(self, list_obj, name="<整形処理>"):
+        for i, obj in enumerate(list_obj):
+            lines = obj.replace("：", ":").replace("。", ".")
+            self.new_list.append(lines)
+            print(f"{i + 1}. {name} 完了")
+
+        save_obj = "\n".join(self.new_list)
+
+        return save_obj
 
 
 # オブジェクトのlist型変換
@@ -65,45 +80,19 @@ def get_list_obj(read_obj):
     return list_obj
 
 
-# 記号追加処理
-def get_new_list(list_obj, name="<整形処理>"):
-    for i, obj in enumerate(list_obj):
-        lines = obj.replace("：", ":").replace("。", ".")
-        new_list.append(lines)
-        print(f"{i + 1}. {name} 完了")
-
-    save_obj = "\n".join(new_list)
-
-    return save_obj
-
-
 # ファイル出力
-def write_file(save_obj, info="テキスト保存"):
-    # 静的メソッド
-    with open(Info.save_path(), mode="w", encoding="utf-8") as file:
+def write_file(new_dir, save_obj, info="<ファイル出力処理>"):
+    with open(new_dir / "output.txt", mode="w", encoding="utf-8") as file:
         file.write(save_obj)
         print(f"{info} <完了>")
-
-
-# ======================================
-# ファイル情報取得 ファイル情報 行数・1行あたりの文字数
-# ======================================
-
-
-def file_info(info):
-    with open(Info.file_path(), mode="r", encoding="utf-8") as file:
-        for i, line in enumerate(file):
-            line = line.rstrip("\n")
-            print(f"{i + 1}.({len(line)}文字)\n{line}")
-    print(f"{line_obj}\n{info} <表示完了>\n{line_obj}")
 
 
 # ========================================
 # プログラム実行結果
 def get_save_obj():
-    read_obj = read_file()
-    list_obj = get_list_obj(read_obj)
-    save_obj = get_new_list(list_obj)
+    text_01 = Text()
+    list_obj = get_list_obj(text_01.read_file())
+    save_obj = text_01.get_new_list(list_obj)
 
     return save_obj
 
@@ -111,15 +100,16 @@ def get_save_obj():
 # ========================================
 # 機能の集約
 def main():
+    # ファイル情報 行数・1行あたりの文字数
+    Info.file_info()
+
     # 出力先のディレクトリ作成
-    new_dir = Path.cwd() / "output"
+    new_dir = Info.file_path().parent / "output"
     new_dir.mkdir(exist_ok=True)
 
-    file_info(info="行数・1行あたりの文字数")
-
     write_file(
+        new_dir,
         save_obj=get_save_obj(),
-        info="<ファイル出力処理>",
     )
 
 
