@@ -123,15 +123,13 @@ def get_search_list(search_obj, main_list):
 # 保存処理に関するコード
 # ========================================
 # 保存処理の選択 数値入力
-def write_file(save_obj, msg):
+def write_file(save_obj, new_dir, msg="ファイル出力を開始したい場合"):
     try:
-        print(f"{msg[0]}を開始したい場合は{msg[-1]}してください.")
+        print(f"{msg}は1を入力してください.")
         task = input(">")
         if task == "1":
-            save_path = Path(__file__).parent / "search.txt"
-            with open(save_path, "w", encoding="utf-8") as file:
+            with open(new_dir / "search.txt", "w", encoding="utf-8") as file:
                 file.write(save_obj)
-                print("完了", {msg[0]})
         else:
             print("保存キャンセル", {msg[0]})
 
@@ -143,30 +141,23 @@ def write_file(save_obj, msg):
 
 # ========================================
 def get_save_obj():
-    # インスタンス生成
-    info = Today()
-
     conn = get_path()
     get_db_obj(conn)
-    # 登録日 YYYY-MM-DD
-    print(f"用語の登録日:{date.today()}")
     search_obj = conn.execute(my_obj).fetchall()
 
     main_list = get_main_list(
-        f"用語検索日:{info.date_01}",
+        f"用語検索日:{Today.date_01}",
         line_obj,
         "1.Google(完全一致/PDF)\n2.Youtube(動画タイトル)",
         line_obj,
     )
 
     save_obj = get_search_list(search_obj, main_list)
-    write_file(
-        save_obj,
-        msg=[
-            "ファイル出力",
-            "1を入力",
-        ],
-    )
+
+    # 出力先のディレクトリ作成
+    new_dir = Path(__file__).parent / "search_file"
+    new_dir.mkdir(exist_ok=True)
+    write_file(save_obj, new_dir)
 
     return conn
 
