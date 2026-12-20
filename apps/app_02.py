@@ -11,6 +11,12 @@ python3 app_02.py sample.txt output.txt
 引数-3:出力先
 """
 
+# ======================================
+# 空のリスト
+new_list = []
+# 区切線
+line_obj = "=" * 30
+
 
 # ======================================
 # クラス定義
@@ -28,16 +34,10 @@ class Info:
     # 保存先パス 取得
     @staticmethod
     def save_path():
-        save_path = Path(__file__).parent / sys.argv[2]
+
+        save_path = Path(__file__).parent / "output" / sys.argv[2]
 
         return save_path
-
-
-# ======================================
-# 空のリスト
-new_list = []
-# 区切線
-line_obj = "=" * 30
 
 
 # ファイル取得
@@ -111,6 +111,10 @@ def get_save_obj():
 # ========================================
 # 機能の集約
 def main():
+    # 出力先のディレクトリ作成
+    new_dir = Path.cwd() / "output"
+    new_dir.mkdir(exist_ok=True)
+
     file_info(info="行数・1行あたりの文字数")
 
     write_file(
