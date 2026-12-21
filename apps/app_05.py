@@ -4,16 +4,6 @@ from datetime import date
 from pathlib import Path
 
 # ======================================
-
-"""
-<実行コマンド>
-python3 app_05.py db.sqlite
-<詳細>
-引数-2:データベース読込先
-"""
-
-# ======================================
-
 # 区切線
 line_obj = "=" * 30
 
@@ -43,6 +33,11 @@ word_list = [
     ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
 ]
 
+# パス定義
+db_path = Path.cwd() / "db.sqlite"
+conn = sqlite3.connect(db_path, isolation_level=None)
+conn.execute(create_table)
+
 
 # ======================================
 # クラス定義
@@ -53,41 +48,7 @@ class Today:
 
     @staticmethod
     def today_info():
-        print("当日:", {Today.date_01})
-
-
-# クラス定義
-class DB:
-    # ファイルパス 取得
-    def file_path(info="コマンドライン引数を設定してください."):
-        if sys.argv[1] == "db.sqlite":
-            db_path = Path(__file__).parent / sys.argv[1]
-        else:
-            sys.exit(f"{info} プログラムを終了します")
-
-        conn = sqlite3.connect(db_path, isolation_level=None)
-
-        return conn
-
-
-# ========================================
-# インスタンス生成
-db_01 = DB()
-
-
-# ========================================
-# データベース操作に関するコード
-# ========================================
-def get_db_obj(conn):
-    try:
-        i = 0
-        for i, word in enumerate(word_list):
-            conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
-            print(f"{i + 1}. 用語登録完了")
-
-    # 例外処理
-    except sqlite3.IntegrityError:
-        pass
+        print(f"今日の日付:{Today.date_01}")
 
 
 # ========================================
@@ -136,7 +97,7 @@ def write_file(save_obj, new_dir, msg="ファイル出力を開始したい場�
             with open(new_dir / "search.txt", "w", encoding="utf-8") as file:
                 file.write(save_obj)
         else:
-            print("保存キャンセル", {msg[0]})
+            print("保存がキャンセルされました.")
 
     # 例外処理
     except KeyboardInterrupt:
@@ -145,19 +106,7 @@ def write_file(save_obj, new_dir, msg="ファイル出力を開始したい場�
 
 
 # ========================================
-# データベース操作 (用語の登録と列検索)
-def db_search():
-    conn = db_01.file_path()
-    conn.execute(create_table)
-    get_db_obj(conn)
-
-    search_obj = conn.execute(my_obj).fetchall()
-    return search_obj
-
-
-# ========================================
-def get_save_obj():
-    search_obj = db_search()
+def get_save_obj(search_obj):
 
     main_list = get_main_list(
         f"用語検索日:{Today.date_01}",
@@ -179,8 +128,19 @@ def get_save_obj():
 def main():
     # 静的メソッド
     Today.today_info()
-    get_save_obj()
-    conn = db_01.file_path()
+    try:
+        i = 0
+        for i, word in enumerate(word_list):
+            conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
+            print(f"{i + 1}. 用語登録完了")
+
+        # 例外処理
+    except sqlite3.IntegrityError:
+        pass
+
+    search_obj = conn.execute(my_obj).fetchall()
+    get_save_obj(search_obj)
+
     conn.close()
     sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
 
