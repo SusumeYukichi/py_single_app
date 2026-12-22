@@ -2,12 +2,15 @@ import datetime
 import sys
 from datetime import date
 
+# 型ヒントの宣言
+from typing import Final
+
 # 投稿記事表示回数を想定
-IMPRESSION = "<インプレッション>"
+IMPRESSION: Final[str] = "<インプレッション>"
 # 投稿記事クリック数を想定
-PAGE_VIEW = "<ページビュー>"
+PAGE_VIEW: Final[str] = "<ページビュー>"
 # 区切線
-BORDER_LINE = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 
 # ======================================
@@ -61,14 +64,17 @@ def get_input_obj(msg="整数"):
 
 def get_subtract(func):
     today_obj, previous_obj = func()
-    result = subtract(today_obj, previous_obj)
+    # 型ヒント
+    result: int = subtract(today_obj, previous_obj)
     print(f"<前日差分値> {result} 回")
 
 
 def get_ratio(func):
     try:
         today_obj, previous_obj = func()
-        result = ratio(today_obj, previous_obj)
+
+        # 型ヒント
+        result: float = ratio(today_obj, previous_obj)
         print(f"<前日比> {result} 倍")
 
     # 例外処理 <ゼロ除算>

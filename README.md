@@ -74,3 +74,4 @@ Pythonの事務作業効率化・自動化プログラム
 - Python 3.14.7
 - pip 26.2.1
 - pyperclip 1.11.0
+- mypy 2.5.0

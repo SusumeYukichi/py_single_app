@@ -7,6 +7,7 @@
 # Pythonキャッシュ
 __pycache__/
 *.pyc
+.mypy_cache
 
 # pytest
 .pytest_cache/
