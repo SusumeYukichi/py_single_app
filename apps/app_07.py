@@ -2,37 +2,23 @@ import datetime
 import sys
 from datetime import date
 
+# 投稿記事表示回数を想定
+IMPRESSION = "<インプレッション>"
+# 投稿記事クリック数を想定
+PAGE_VIEW = "<ページビュー>"
+# 区切線
+BORDER_LINE = "=" * 30
+
 
 # ======================================
 # クラス定義
-class Info:
+class DATE:
     @staticmethod
-    def date_info():
-        # プログラム実行日 YYYY/MM/DD
-        today_date = date.today()
-        print(f"当日:\n{today_date.strftime('%Y/%m/%d')}")
-        # 昨日 YYYY/MM/DD
-        previous_date = datetime.datetime.now() - datetime.timedelta(days=1)
-        print(f"昨日:\n{previous_date.strftime('%Y/%m/%d')}")
-
-
-# 静的メソッド
-Info.date_info()
-
-
-# ======================================
-# クラス定義
-class Index:
-    # <指標> <インプレッション> (投稿記事表示回数を想定)
-    imp = "<インプレッション>"
-    # <指標> <ページビュー> (投稿記事クリック数を想定)
-    pag = "<ページビュー>"
-
-
-# ======================================
-# インスタンス生成
-# ======================================
-index = Index()
+    def info():
+        TODAY = date.today()
+        PREVIOUS = datetime.datetime.now() - datetime.timedelta(days=1)
+        print(f"(当日):{TODAY.strftime('%Y/%m/%d')}")
+        print(f"(昨日):{PREVIOUS.strftime('%Y/%m/%d')}")
 
 
 # ======================================
@@ -44,23 +30,17 @@ subtract = lambda a, b: abs(a - b)
 # 前日比 小数第2位表示
 ratio = lambda a, b: round(a / b, 2)
 
-# ======================================
-# 区切線
-line_obj = "=" * 30
-
 
 # ========================================
 # 指標値の入力に関するコード
 # ========================================
-
-
 # 指標値の入力
 def get_input_obj(msg="整数"):
     try:
         while True:
-            print(f"{index.imp, index.pag} <当日値> {msg}を入力してください")
+            print(f"{IMPRESSION, PAGE_VIEW} <当日値> {msg}を入力してください")
             today_obj = input(">")
-            print(f"{index.imp, index.pag} <前日値> {msg}を入力してください")
+            print(f"{IMPRESSION, PAGE_VIEW} <前日値> {msg}を入力してください")
             previous_obj = input(">")
 
             if today_obj.isdecimal and previous_obj.isdecimal():
@@ -105,7 +85,7 @@ def get_ratio(func):
 # 分析用語入力
 def get_analysis(msg):
     try:
-        print(f"{msg}について記載できます.")
+        print(f"{BORDER_LINE}\n{msg}について記載できます.\n{BORDER_LINE}")
         result = input(">")
         print(f"<主な要因>\n{result}")
 
@@ -137,19 +117,22 @@ def get_lib_info(func):
 # ========================================
 # 指標集計の関数集約
 def get_index():
-    print("<前日差分値> 集計")
+    print(f"{BORDER_LINE}\n<前日差分値> 集計\n{BORDER_LINE}")
     get_subtract(get_input_obj)
-    print("<前日比> 集計")
+    print(f"{BORDER_LINE}\n<前日比> 集計\n{BORDER_LINE}")
     get_ratio(get_input_obj)
 
 
 # 機能の集約
 def main():
+    # 実行日・昨日の表示
+    DATE.info()
+
     get_index()
-    print(f"{line_obj}\n<指標集計完了>\n{line_obj}")
+    print(f"{BORDER_LINE}\n<指標集計完了>\n{BORDER_LINE}")
     get_lib_info(get_my_dict)
-    get_analysis(msg=f"{index.imp, index.pag}の要因")
-    print(f"{line_obj}\n<集計・分析 すべて完了>\n{line_obj}")
+    get_analysis(msg=f"{IMPRESSION, PAGE_VIEW}の要因")
+    print(f"{BORDER_LINE}\n<集計・分析 すべて完了>\n{BORDER_LINE}")
 
 
 # ========================================
