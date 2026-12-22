@@ -44,20 +44,21 @@ class AddList:
         self.new_list = []
 
     # 用語の検索とリスト生成
-    def get_search_list(self, *args):
-        for obj in args:
-            self.new_list.append(obj)
+    def get_search_list(self):
+        self.new_list.append(f"用語検索日:{Today.date_01}")
+        self.new_list.append("検索リスト:Google/Youtube")
+        self.new_list.append(line_obj)
 
         for row in conn.execute("SELECT * FROM my_words"):
             self.new_list.append(f'"{row[1]}" "{row[2]}"')
             self.new_list.append(f"{row[2]} filetype:pdf")
             self.new_list.append(line_obj)
-        for row in conn.execute("SELECT * FROM my_words"):
             self.new_list.append(f"【初心者向け】{row[2]}")
             self.new_list.append(f"【要約】{row[2]}")
             self.new_list.append(line_obj)
 
-        self.new_list.append("情報整理・補足事項:\nURL:")
+        self.new_list.append("情報整理・補足事項:")
+        self.new_list.append("URL:")
 
         return self.new_list
 
@@ -81,13 +82,7 @@ def get_save_obj():
     # インスタンス生成
     list_01 = AddList()
 
-    search_list = list_01.get_search_list(
-        f"用語検索日:{Today.date_01}",
-        line_obj,
-        "1.Google(完全一致/PDF)",
-        "2.Youtube(動画タイトル)",
-        line_obj,
-    )
+    search_list = list_01.get_search_list()
 
     save_obj = "\n".join(search_list)
 
