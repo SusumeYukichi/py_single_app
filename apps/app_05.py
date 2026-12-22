@@ -21,11 +21,6 @@ create_table = """
 """
 
 # ======================================
-# 列の検索
-my_obj = """
-    SELECT * FROM my_words;
-"""
-
 # 登録する用語
 word_list = [
     ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
@@ -63,24 +58,26 @@ def get_main_list(*args):
     return main_list
 
 
-def get_search_list(search_obj, main_list):
+def get_search_list(main_list):
     # 空リスト
     new_list = []
-    for obj in search_obj:
-        new_list.append(f'"{obj[1]}" "{obj[2]}"')
-        new_list.append(f"{obj[2]} filetype:pdf")
+
+    # 用語の検索
+    for row in conn.execute("SELECT * FROM my_words"):
+        new_list.append(f'"{row[1]}" "{row[2]}"')
+        new_list.append(f"{row[2]} filetype:pdf")
         new_list.append(line_obj)
-    for obj in search_obj:
-        new_list.append(f"【初心者向け】{obj[2]}")
-        new_list.append(f"【要約】{obj[2]}")
+    for row in conn.execute("SELECT * FROM my_words"):
+        new_list.append(f"【初心者向け】{row[2]}")
+        new_list.append(f"【要約】{row[2]}")
         new_list.append(line_obj)
 
     new_list.append("情報整理・補足事項:\nURL:")
     main_list.extend(new_list)
     save_obj = "\n".join(main_list)
 
-    for obj in search_obj:
-        print(f"{obj[1]} | {obj[2]}")
+    for row in conn.execute("SELECT * FROM my_words"):
+        print(f"{row[1]} | {row[2]}")
 
     return save_obj
 
@@ -106,7 +103,7 @@ def write_file(save_obj, new_dir, msg="ファイル出力を開始したい場�
 
 
 # ========================================
-def get_save_obj(search_obj):
+def get_save_obj():
 
     main_list = get_main_list(
         f"用語検索日:{Today.date_01}",
@@ -115,7 +112,7 @@ def get_save_obj(search_obj):
         line_obj,
     )
 
-    save_obj = get_search_list(search_obj, main_list)
+    save_obj = get_search_list(main_list)
 
     # 出力先のディレクトリ作成
     new_dir = Path(__file__).parent / "search_file"
@@ -138,8 +135,7 @@ def main():
     except sqlite3.IntegrityError:
         pass
 
-    search_obj = conn.execute(my_obj).fetchall()
-    get_save_obj(search_obj)
+    get_save_obj()
 
     conn.close()
     sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
