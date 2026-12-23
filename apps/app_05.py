@@ -6,16 +6,21 @@ from pathlib import Path
 # 型ヒントの宣言
 from typing import Final
 
+# ======================================
 # 区切線
 BORDER_LINE: Final[str] = "=" * 30
 
 # 当日
 TODAY: Final[str] = datetime.datetime.now().strftime("%Y/%m/%d")
 
+# ファイルパス
+FILE_PATH = Path(__file__).parent / "db.sqlite"
+
+# 出力先パス
+OUT_FOLDER = Path(__file__).parent / "search_file"
 # ======================================
-# パス定義
-db_path = Path.cwd() / "db.sqlite"
-conn = sqlite3.connect(db_path, isolation_level=None)
+# 'sqlite3.Connection' 取得
+conn = sqlite3.connect(FILE_PATH, isolation_level=None)
 
 # テーブル定義
 conn.execute(
@@ -84,8 +89,8 @@ def get_save_obj():
 
 # ========================================
 # 保存処理
-def write_file(save_obj, new_dir):
-    with open(new_dir / "search.txt", "w", encoding="utf-8") as file:
+def write_file(save_obj):
+    with open(OUT_FOLDER.joinpath("search.txt"), "w", encoding="utf-8") as file:
         file.write(save_obj)
 
 
@@ -106,10 +111,9 @@ def main():
     # リスト生成
     save_obj = get_save_obj()
 
-    # 出力先のディレクトリ作成
-    new_dir = Path(__file__).parent / "search_file"
-    new_dir.mkdir(exist_ok=True)
-    write_file(save_obj, new_dir)
+    # フォルダ作成
+    OUT_FOLDER.mkdir(exist_ok=True)
+    write_file(save_obj)
 
     for row in conn.execute("SELECT * FROM my_words"):
         print(f"用語:{row[1]} | {row[2]}")
