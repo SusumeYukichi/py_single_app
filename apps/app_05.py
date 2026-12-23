@@ -1,6 +1,6 @@
+import datetime
 import sqlite3
 import sys
-from datetime import date
 from pathlib import Path
 
 # 型ヒントの宣言
@@ -8,6 +8,9 @@ from typing import Final
 
 # 区切線
 BORDER_LINE: Final[str] = "=" * 30
+
+# 当日
+TODAY: Final[str] = datetime.datetime.now().strftime("%Y/%m/%d")
 
 # ======================================
 # パス定義
@@ -27,18 +30,6 @@ conn.execute(
 )
 
 
-# ======================================
-# クラス定義
-class Today:
-    today_obj = date.today()
-    # プログラム実行日 YYYY/MM/DD
-    date_01 = today_obj.strftime("%Y/%m/%d")
-
-    @staticmethod
-    def today_info():
-        print(f"用語検索日:{Today.date_01}")
-
-
 # ========================================
 # クラス定義
 class AddList:
@@ -47,7 +38,7 @@ class AddList:
 
     # 用語の検索とリスト生成
     def get_search_list(self):
-        self.new_list.append(f"用語検索日:{Today.date_01}")
+        self.new_list.append(f"用語検索日:{TODAY}")
         self.new_list.append("検索リスト:Google/Youtube")
         self.new_list.append(BORDER_LINE)
 
@@ -101,8 +92,7 @@ def write_file(save_obj, new_dir):
 # ========================================
 # 機能の集約
 def main():
-    # 静的メソッド
-    Today.today_info()
+    print(f"用語検索日:{TODAY}")
 
     # 用語登録
     db_insert(
