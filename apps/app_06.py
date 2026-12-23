@@ -11,7 +11,7 @@ from typing import Final
 BORDER_LINE: Final[str] = "=" * 30
 
 # 出力先のフォルダ作成
-OUT_FOLDER = Path(__file__).parent / "task"
+OUT_FOLDER = Path(__file__).parent / "my_task"
 
 # ディレクトリパス
 DIR_PATH = Path(__file__).parent / "my_json"
@@ -30,7 +30,7 @@ class Task:
         self.new_list.append(f"作成日:{TODAY}\n{msg}")
         with open(DIR_PATH.joinpath("task.json"), mode="r", encoding="utf-8") as fp:
             r = json.load(fp)
-            for value in r["content"]:
+            for value in r["task"]:
                 self.new_list.append(value)
 
         return self.new_list
@@ -87,19 +87,6 @@ def get_save_obj():
 
 
 # ========================================
-# Pythonライブラリ一覧　dict型
-def get_lib_info():
-    with open(DIR_PATH.joinpath("lib.json"), mode="r", encoding="utf-8") as fp:
-        r = json.load(fp)
-
-    # 外側のfor文
-    for value in r.values():
-        # 内側のfor文
-        for i, item in enumerate(value):
-            print(f"|{1 + i}.|{item}|")
-
-
-# ========================================
 # タスク保存
 def write_file(save_obj):
     with open(OUT_FOLDER.joinpath("day_task.txt"), mode="w", encoding="utf-8") as file:
@@ -113,7 +100,6 @@ def main():
     OUT_FOLDER.mkdir(exist_ok=True)
     print(f"タスク作成日:{TODAY}")
 
-    get_lib_info()
     write_file(save_obj=get_save_obj())
 
 
