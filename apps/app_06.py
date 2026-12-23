@@ -1,6 +1,6 @@
+import datetime
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 # 型ヒントの宣言
@@ -20,6 +20,9 @@ python3 app_06.py day_task.txt
 # 区切線
 BORDER_LINE: Final[str] = "=" * 30
 
+# 当日
+TODAY: Final[str] = datetime.datetime.now().strftime("%Y/%m/%d")
+
 
 # ======================================
 # クラス定義
@@ -36,24 +39,12 @@ class Info:
 
 # ======================================
 # クラス定義
-class Today:
-    today_obj = date.today()
-    # プログラム実行日 YYYY/MM/DD
-    date_01 = today_obj.strftime("%Y/%m/%d")
-
-    @staticmethod
-    def today_info():
-        print(f"当日:{Today.date_01}")
-
-
-# ======================================
-# クラス定義
 class Task:
     def __init__(self):
         self.new_list = []
 
-    def get_new_list(self, today, msg):
-        self.new_list.append(f"作成日:{today}\n{msg}")
+    def get_new_list(self, msg):
+        self.new_list.append(f"作成日:{TODAY}\n{msg}")
 
         json_dir = Path(__file__).parent / "my_json"
         with open(json_dir / "task.json", mode="r", encoding="utf-8") as fp:
@@ -99,7 +90,6 @@ def get_save_obj():
     add_task = AddTask()
 
     common_list = task_01.get_new_list(
-        today=Today.date_01,
         msg="<共通タスク>",
     )
 
@@ -138,8 +128,8 @@ def write_file(save_obj):
 # ========================================
 # 機能の集約
 def main():
-    # 静的メソッド
-    Today.today_info()
+    print(f"タスク作成日:{TODAY}")
+
     # パス定義
     json_dir = Path(__file__).parent / "my_json"
     get_lib_info(json_dir)
