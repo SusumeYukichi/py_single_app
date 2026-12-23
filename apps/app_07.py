@@ -24,62 +24,52 @@ class DATE:
         print(f"(昨日):{PREVIOUS.strftime('%Y/%m/%d')}")
 
 
-# ======================================
-# 無名関数
-# ======================================
-
-# 前日差分　絶対値表示
-subtract = lambda a, b: abs(a - b)
-# 前日比 小数第2位表示
-ratio = lambda a, b: round(a / b, 2)
-
-
 # ========================================
 # 指標値の入力に関するコード
 # ========================================
 # 指標値の入力
-def get_input_obj(msg="整数"):
+def get_input_obj(msg="整数を入力", info="入力をやり直してください."):
     try:
         while True:
-            print(f"{IMPRESSION, PAGE_VIEW} <当日値> {msg}を入力してください")
+            print(f"{IMPRESSION, PAGE_VIEW} <当日値> {msg}してください")
             today_obj = input(">")
-            print(f"{IMPRESSION, PAGE_VIEW} <前日値> {msg}を入力してください")
+            print(f"{IMPRESSION, PAGE_VIEW} <前日値> {msg}してください")
             previous_obj = input(">")
 
-            if today_obj.isdecimal and previous_obj.isdecimal():
+            if today_obj.isdecimal() and previous_obj.isdecimal():
                 today_obj, previous_obj = int(today_obj), int(previous_obj)
                 break
             else:
-                info = f"再入力してください. {msg}以外が入力されました."
-                print(info)
+                print(f"再入力してください. {msg}以外が入力されました.")
                 continue
 
     # 例外処理
     except KeyboardInterrupt:
-        info = "入力をやり直してください."
         sys.exit(f"{info}プログラムを終了します")
 
     return today_obj, previous_obj
 
 
-def get_subtract(func):
+# 前日差分の集計
+def get_subtract(func, subtract_func):
     today_obj, previous_obj = func()
+
     # 型ヒント
-    result: int = subtract(today_obj, previous_obj)
-    print(f"<前日差分値> {result} 回")
+    result: int = subtract_func(today_obj, previous_obj)
+    print(f"差分値: {result} 回")
 
 
-def get_ratio(func):
+# 前日比の集計
+def get_ratio(func, ratio_func, info):
     try:
         today_obj, previous_obj = func()
 
         # 型ヒント
-        result: float = ratio(today_obj, previous_obj)
-        print(f"<前日比> {result} 倍")
+        result: float = ratio_func(today_obj, previous_obj)
+        print(f"前日比: {result} 倍")
 
     # 例外処理 <ゼロ除算>
     except ZeroDivisionError:
-        info = "0で割ることは出来ません."
         sys.exit(f"{info} プログラムを終了します")
 
 
@@ -89,16 +79,16 @@ def get_ratio(func):
 
 
 # 分析用語入力
-def get_analysis(msg):
+def get_analysis(msg, sample):
     try:
-        print(f"{BORDER_LINE}\n{msg}について記載できます.\n{BORDER_LINE}")
+        print(f"{BORDER_LINE}\n{msg} 記載できます.\n記載例:{sample}\n{BORDER_LINE}")
+
         result = input(">")
         print(f"<主な要因>\n{result}")
 
     # 例外処理
     except KeyboardInterrupt:
-        info = "入力をやり直してください."
-        sys.exit(f"{info}プログラムを終了します")
+        sys.exit("入力をやり直してください.プログラムを終了します")
 
 
 # 分析用語
@@ -123,10 +113,15 @@ def get_lib_info(func):
 # ========================================
 # 指標集計の関数集約
 def get_index():
-    print(f"{BORDER_LINE}\n<前日差分値> 集計\n{BORDER_LINE}")
-    get_subtract(get_input_obj)
-    print(f"{BORDER_LINE}\n<前日比> 集計\n{BORDER_LINE}")
-    get_ratio(get_input_obj)
+    print(f"{BORDER_LINE}\n<差分値 当日-前日> 集計\n{BORDER_LINE}")
+    # 無名関数　前日差分　絶対値表示
+    subtract = lambda a, b: abs(a - b)
+    get_subtract(get_input_obj, subtract)
+
+    print(f"{BORDER_LINE}\n<前日比 当日/前日> 集計\n{BORDER_LINE}")
+    # 無名関数　前日比 小数第2位表示
+    ratio = lambda a, b: round(a / b, 2)
+    get_ratio(get_input_obj, ratio, info="0で割ることは出来ません.")
 
 
 # 機能の集約
@@ -137,18 +132,14 @@ def main():
     get_index()
     print(f"{BORDER_LINE}\n<指標集計完了>\n{BORDER_LINE}")
     get_lib_info(get_my_dict)
-    get_analysis(msg=f"{IMPRESSION, PAGE_VIEW}の要因")
+
+    get_analysis(
+        msg=f"{IMPRESSION, PAGE_VIEW}の要因について",
+        sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
+    )
     print(f"{BORDER_LINE}\n<集計・分析 すべて完了>\n{BORDER_LINE}")
 
 
 # ========================================
 # プログラム実行
 main()
-
-# ======================================
-# テキストサンプル-1
-# ======================================
-"""
-倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.
-急落したのは見出し・サムネイル・#タグのばらつきが考えられる.
-"""
