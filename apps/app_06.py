@@ -3,6 +3,9 @@ import sys
 from datetime import date
 from pathlib import Path
 
+# 型ヒントの宣言
+from typing import Final
+
 # ======================================
 
 """
@@ -15,7 +18,7 @@ python3 app_06.py day_task.txt
 
 # ======================================
 # 区切線
-line_obj = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 
 # ======================================

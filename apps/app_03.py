@@ -1,12 +1,14 @@
 import re
 import sys
 
+# 型ヒントの宣言
+from typing import Final
+
 import pyperclip
 
 # ======================================
-
 # 区切線
-line_obj = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 
 # ======================================
@@ -77,7 +79,7 @@ def get_it_obj(match_list):
 def main():
     match_list = get_match_list()
     sort_obj = get_it_obj(match_list)
-    print(f"{line_obj}\n<IT用語 貼付可能 重複削除済>\n{line_obj}")
+    print(f"{BORDER_LINE}\n<IT用語 貼付可能 重複削除済>\n{BORDER_LINE}")
     pyperclip.copy(sort_obj)
     print(sort_obj)
 

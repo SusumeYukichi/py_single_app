@@ -1,10 +1,12 @@
 import sys
 
+# 型ヒントの宣言
+from typing import Final
+
 import pyperclip
 
-# ======================================
 # 区切線
-line_obj = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 
 # ======================================
@@ -79,7 +81,7 @@ def get_save_obj():
 # ======================================
 # クリップボード貼付処理
 def get_copy_obj(save_obj, msg):
-    print(f"{line_obj}\n{msg} {len(save_obj)} 文字")
+    print(f"{BORDER_LINE}\n{msg} {len(save_obj)} 文字")
     pyperclip.copy(save_obj)
     print(save_obj)
 

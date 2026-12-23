@@ -3,9 +3,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-# ======================================
+# 型ヒントの宣言
+from typing import Final
+
 # 区切線
-line_obj = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 # ======================================
 # パス定義
@@ -47,15 +49,15 @@ class AddList:
     def get_search_list(self):
         self.new_list.append(f"用語検索日:{Today.date_01}")
         self.new_list.append("検索リスト:Google/Youtube")
-        self.new_list.append(line_obj)
+        self.new_list.append(BORDER_LINE)
 
         for row in conn.execute("SELECT * FROM my_words"):
             self.new_list.append(f'"{row[1]}" "{row[2]}"')
             self.new_list.append(f"{row[2]} filetype:pdf")
-            self.new_list.append(line_obj)
+            self.new_list.append(BORDER_LINE)
             self.new_list.append(f"【初心者向け】{row[2]}")
             self.new_list.append(f"【要約】{row[2]}")
-            self.new_list.append(line_obj)
+            self.new_list.append(BORDER_LINE)
 
         self.new_list.append("情報整理・補足事項:")
         self.new_list.append("URL:")
@@ -123,7 +125,7 @@ def main():
         print(f"用語:{row[1]} | {row[2]}")
 
     conn.close()
-    sys.exit(f"{line_obj}\nデータベース接続終了\n{line_obj}")
+    sys.exit(f"{BORDER_LINE}\nデータベース接続終了\n{BORDER_LINE}")
 
 
 # ========================================

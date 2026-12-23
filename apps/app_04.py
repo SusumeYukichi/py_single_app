@@ -2,6 +2,12 @@ import sys
 import webbrowser
 from datetime import date
 
+# 型ヒントの宣言
+from typing import Final
+
+# 区切線
+BORDER_LINE: Final[str] = "=" * 30
+
 
 # ======================================
 # クラス定義
@@ -38,11 +44,6 @@ class Article:
 # ======================================
 # インスタンス生成
 my_article = Article()
-
-
-# ======================================
-# 区切線
-line_obj = "=" * 30
 
 
 # ========================================
@@ -177,7 +178,7 @@ def main():
         "リファクタリング",
     )
 
-    print(f"{line_obj}\nすべて取得完了 {my_article.element}\n{line_obj}")
+    print(f"{BORDER_LINE}\nすべて取得完了 {my_article.element}\n{BORDER_LINE}")
 
 
 # ========================================

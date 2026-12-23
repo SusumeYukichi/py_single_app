@@ -1,6 +1,9 @@
 import sys
 from pathlib import Path
 
+# 型ヒントの宣言
+from typing import Final
+
 # ======================================
 
 """
@@ -10,9 +13,8 @@ python3 app_02.py sample.txt
 引数-2:読込先
 """
 
-# ======================================
 # 区切線
-line_obj = "=" * 30
+BORDER_LINE: Final[str] = "=" * 30
 
 
 # ======================================
@@ -35,7 +37,7 @@ class Info:
             for i, line in enumerate(file):
                 line = line.rstrip("\n")
                 print(f"{i + 1}.({len(line)}文字)\n{line}")
-        print(f"{line_obj}\n{info} <表示完了>\n{line_obj}")
+        print(f"{BORDER_LINE}\n{info} <表示完了>\n{BORDER_LINE}")
 
 
 # ======================================
