@@ -11,18 +11,11 @@ BORDER_LINE: Final[str] = "=" * 30
 
 # ======================================
 # クラス定義
-class Info:
-    today_date = date.today()
-    date_obj = today_date.strftime("%Y/%m/%d")
-
+class DATE:
     @staticmethod
-    def date_info():
-        # プログラム実行日 YYYY/MM/DD
-        print(f"当日:\n{Info.date_obj}")
-
-
-# 静的メソッド
-Info.date_info()
+    def info():
+        TODAY = date.today()
+        print(f"(当日):{TODAY.strftime('%Y/%m/%d')}")
 
 
 # ======================================
@@ -145,6 +138,9 @@ def get_tag_list(*args):
 
 # 機能の集約
 def main():
+    # 実行日の表示
+    DATE.info()
+
     year_obj = get_head_obj()
     get_new_list(
         year_obj,
