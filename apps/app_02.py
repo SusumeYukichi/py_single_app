@@ -33,23 +33,6 @@ class Text:
     def __init__(self):
         self.new_list = []
 
-    # ファイル取得
-    def read_file(info="<ファイルが存在しません>"):
-        try:
-            # 静的メソッド
-            with open(FILE_PATH, mode="r", encoding="utf-8") as file:
-                read_obj = file.read()
-
-                # 空行削除
-                if read_obj.endswith("\n"):
-                    read_obj = read_obj.rstrip("\n")
-
-        # 例外処理 読込ファイル検証
-        except FileNotFoundError:
-            print(f"{info}プログラムを終了します.")
-
-        return read_obj
-
     # 記号追加処理
     def get_new_list(self, list_obj, name="<整形処理>"):
         for i, obj in enumerate(list_obj):
@@ -57,16 +40,24 @@ class Text:
             self.new_list.append(lines)
             print(f"{i + 1}. {name} 完了")
 
-        save_obj = "\n".join(self.new_list)
-
-        return save_obj
+        return self.new_list
 
 
-# オブジェクトのlist型変換
-def get_list_obj(read_obj):
-    list_obj = read_obj.split("\n")
+# ファイル取得
+def read_file(info="<ファイルが存在しません>"):
+    try:
+        with open(FILE_PATH, mode="r", encoding="utf-8") as file:
+            read_obj = file.read()
 
-    return list_obj
+            # 空行削除
+            if read_obj.endswith("\n"):
+                read_obj = read_obj.rstrip("\n")
+
+    # 例外処理 読込ファイル検証
+    except FileNotFoundError:
+        print(f"{info}プログラムを終了します.")
+
+    return read_obj
 
 
 # ファイル出力
@@ -80,8 +71,10 @@ def write_file(save_obj, info="<ファイル出力処理>"):
 # プログラム実行結果
 def get_save_obj():
     text_01 = Text()
-    list_obj = get_list_obj(text_01.read_file())
-    save_obj = text_01.get_new_list(list_obj)
+    read_obj = read_file()
+    list_obj = read_obj.split("\n")
+    new_list = text_01.get_new_list(list_obj)
+    save_obj = "\n".join(new_list)
 
     return save_obj
 
