@@ -7,34 +7,17 @@ from pathlib import Path
 from typing import Final
 
 # ======================================
-
-"""
-<実行コマンド>
-python3 app_06.py day_task.txt
-<詳細>
-<実行プログラム>:app_06.py
-<出力ファイル名指定>:day_task.txt
-"""
-
-# ======================================
 # 区切線
 BORDER_LINE: Final[str] = "=" * 30
 
+# 出力先のフォルダ作成
+OUT_FOLDER = Path(__file__).parent / "task"
+
+# ディレクトリパス
+DIR_PATH = Path(__file__).parent / "my_json"
+
 # 当日
 TODAY: Final[str] = datetime.datetime.now().strftime("%Y/%m/%d")
-
-
-# ======================================
-# クラス定義
-class Info:
-    # 保存先パス 取得
-    @staticmethod
-    def save_path():
-        task_dir = Path(__file__).parent / "task"
-        task_dir.mkdir(exist_ok=True)
-        save_path = task_dir / sys.argv[1]
-
-        return save_path
 
 
 # ======================================
@@ -45,9 +28,7 @@ class Task:
 
     def get_new_list(self, msg):
         self.new_list.append(f"作成日:{TODAY}\n{msg}")
-
-        json_dir = Path(__file__).parent / "my_json"
-        with open(json_dir / "task.json", mode="r", encoding="utf-8") as fp:
+        with open(DIR_PATH.joinpath("task.json"), mode="r", encoding="utf-8") as fp:
             r = json.load(fp)
             for value in r["content"]:
                 self.new_list.append(value)
@@ -107,8 +88,8 @@ def get_save_obj():
 
 # ========================================
 # Pythonライブラリ一覧　dict型
-def get_lib_info(json_dir):
-    with open(json_dir / "lib.json", mode="r", encoding="utf-8") as fp:
+def get_lib_info():
+    with open(DIR_PATH.joinpath("lib.json"), mode="r", encoding="utf-8") as fp:
         r = json.load(fp)
 
     # 外側のfor文
@@ -121,18 +102,18 @@ def get_lib_info(json_dir):
 # ========================================
 # タスク保存
 def write_file(save_obj):
-    with open(Info.save_path(), mode="w", encoding="utf-8") as file:
+    with open(OUT_FOLDER.joinpath("day_task.txt"), mode="w", encoding="utf-8") as file:
         file.write(save_obj)
 
 
 # ========================================
 # 機能の集約
 def main():
+    # フォルダ作成
+    OUT_FOLDER.mkdir(exist_ok=True)
     print(f"タスク作成日:{TODAY}")
 
-    # パス定義
-    json_dir = Path(__file__).parent / "my_json"
-    get_lib_info(json_dir)
+    get_lib_info()
     write_file(save_obj=get_save_obj())
 
 
