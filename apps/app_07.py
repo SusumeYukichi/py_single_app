@@ -1,5 +1,6 @@
 import datetime
 import sys
+import time
 from datetime import date
 
 # 型ヒントの宣言
@@ -32,8 +33,12 @@ def get_input_obj(msg="整数を入力", info="入力をやり直してくださ
     try:
         while True:
             print(f"{IMPRESSION, PAGE_VIEW} <当日値> {msg}してください")
+            # 1秒待つ
+            time.sleep(1)
             today_obj = input(">")
             print(f"{IMPRESSION, PAGE_VIEW} <前日値> {msg}してください")
+            # 1秒待つ
+            time.sleep(1)
             previous_obj = input(">")
 
             if today_obj.isdecimal() and previous_obj.isdecimal():
@@ -56,7 +61,9 @@ def get_subtract(func, subtract_func):
 
     # 型ヒント
     result: int = subtract_func(today_obj, previous_obj)
-    print(f"差分値: {result} 回")
+
+    # スペースで5文字中央寄せ
+    print(f"差分値: {result:^5} 回")
 
 
 # 前日比の集計
@@ -66,7 +73,9 @@ def get_ratio(func, ratio_func, info):
 
         # 型ヒント
         result: float = ratio_func(today_obj, previous_obj)
-        print(f"前日比: {result} 倍")
+
+        # スペースで5文字中央寄せ
+        print(f"前日比: {result:^5} 倍")
 
     # 例外処理 <ゼロ除算>
     except ZeroDivisionError:
@@ -117,7 +126,6 @@ def get_index():
     # 無名関数　前日差分　絶対値表示
     subtract = lambda a, b: abs(a - b)
     get_subtract(get_input_obj, subtract)
-
     print(f"{BORDER_LINE}\n<前日比 当日/前日> 集計\n{BORDER_LINE}")
     # 無名関数　前日比 小数第2位表示
     ratio = lambda a, b: round(a / b, 2)
@@ -129,14 +137,23 @@ def main():
     # 実行日・昨日の表示
     DATE.info()
 
+    # 3秒待つ
+    time.sleep(3)
+
     get_index()
     print(f"{BORDER_LINE}\n<指標集計完了>\n{BORDER_LINE}")
+
+    # 3秒待つ
+    time.sleep(3)
     get_lib_info(get_my_dict)
 
     get_analysis(
         msg=f"{IMPRESSION, PAGE_VIEW}の要因について",
         sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
     )
+
+    # 3秒待つ
+    time.sleep(3)
     print(f"{BORDER_LINE}\n<集計・分析 すべて完了>\n{BORDER_LINE}")
 
 
