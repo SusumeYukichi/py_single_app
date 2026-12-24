@@ -11,7 +11,7 @@ IMPRESSION: Final[str] = "<インプレッション>"
 # 投稿記事クリック数を想定
 PAGE_VIEW: Final[str] = "<ページビュー>"
 # 区切線
-BORDER_LINE: Final[str] = "=" * 30
+BORDER_LINE: Final[str] = "***{0}***"
 
 
 # ======================================
@@ -32,11 +32,11 @@ class DATE:
 def get_input_obj(msg="整数を入力", info="入力をやり直してください."):
     try:
         while True:
-            print(f"{IMPRESSION, PAGE_VIEW} <当日値> {msg}してください")
+            print(f"{IMPRESSION}もしくは{PAGE_VIEW}\n|当日値|の{msg}してください")
             # 1秒待つ
             time.sleep(1)
             today_obj = input(">")
-            print(f"{IMPRESSION, PAGE_VIEW} <前日値> {msg}してください")
+            print(f"{IMPRESSION}もしくは{PAGE_VIEW}\n|前日値|の{msg}してください")
             # 1秒待つ
             time.sleep(1)
             previous_obj = input(">")
@@ -88,10 +88,9 @@ def get_ratio(func, ratio_func, info):
 
 
 # 分析用語入力
-def get_analysis(msg, sample):
+def get_analysis(sample):
     try:
-        print(f"{BORDER_LINE}\n{msg} 記載できます.\n記載例:{sample}\n{BORDER_LINE}")
-
+        print("要因について記載できます\n記載例:\n", sample)
         result = input(">")
         print(f"<主な要因>\n{result}")
 
@@ -103,12 +102,13 @@ def get_analysis(msg, sample):
 # 分析用語
 def get_my_dict(**kwargs):
     for key, value in kwargs.items():
-        print(f"<{key}>\n{value}")
+        print(BORDER_LINE.format(key))
+        print(value)
 
 
 # 関数オブジェクト呼び出し
 def get_lib_info(func):
-    print("分析用語")
+    print(BORDER_LINE.format("<分析用語>"))
 
     return func(
         プラス="倍増・増加・微増",
@@ -122,11 +122,12 @@ def get_lib_info(func):
 # ========================================
 # 指標集計の関数集約
 def get_index():
-    print(f"{BORDER_LINE}\n<差分値 当日-前日> 集計\n{BORDER_LINE}")
+    print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
     # 無名関数　前日差分　絶対値表示
     subtract = lambda a, b: abs(a - b)
     get_subtract(get_input_obj, subtract)
-    print(f"{BORDER_LINE}\n<前日比 当日/前日> 集計\n{BORDER_LINE}")
+
+    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
     # 無名関数　前日比 小数第2位表示
     ratio = lambda a, b: round(a / b, 2)
     get_ratio(get_input_obj, ratio, info="0で割ることは出来ません.")
@@ -141,20 +142,19 @@ def main():
     time.sleep(3)
 
     get_index()
-    print(f"{BORDER_LINE}\n<指標集計完了>\n{BORDER_LINE}")
+    print(BORDER_LINE.format("<指標集計完了>"))
 
     # 3秒待つ
     time.sleep(3)
     get_lib_info(get_my_dict)
 
     get_analysis(
-        msg=f"{IMPRESSION, PAGE_VIEW}の要因について",
         sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
     )
 
     # 3秒待つ
     time.sleep(3)
-    print(f"{BORDER_LINE}\n<集計・分析 すべて完了>\n{BORDER_LINE}")
+    print(BORDER_LINE.format("<集計・分析 すべて完了>"))
 
 
 # ========================================
