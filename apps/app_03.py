@@ -8,7 +8,7 @@ import pyperclip
 
 # ======================================
 # 区切線
-BORDER_LINE: Final[str] = "=" * 30
+BORDER_LINE: Final[str] = "***{0}***"
 
 
 # ======================================
@@ -79,7 +79,7 @@ def get_it_obj(match_list):
 def main():
     match_list = get_match_list()
     sort_obj = get_it_obj(match_list)
-    print(f"{BORDER_LINE}\n<IT用語 貼付可能 重複削除済>\n{BORDER_LINE}")
+    print(BORDER_LINE.format("<IT用語 貼付可能 重複削除済>"))
     pyperclip.copy(sort_obj)
     print(sort_obj)
 
