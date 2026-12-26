@@ -15,17 +15,6 @@ BORDER_LINE: Final[str] = "***{0}***"
 
 
 # ======================================
-# クラス定義
-class DATE:
-    @staticmethod
-    def info():
-        TODAY = date.today()
-        PREVIOUS = datetime.datetime.now() - datetime.timedelta(days=1)
-        print(f"(当日):{TODAY.strftime('%Y/%m/%d')}")
-        print(f"(昨日):{PREVIOUS.strftime('%Y/%m/%d')}")
-
-
-# ======================================
 # 空のクラス定義
 class Empty:
     pass
@@ -39,41 +28,97 @@ calc.subtract = lambda a, b: abs(a - b)
 calc.ratio = lambda a, b: round(a / b, 2)
 
 
-# ========================================
-# 指標値の入力に関するコード
-# ========================================
-# 指標値の入力
-def get_input_obj(msg="整数を入力", info="入力をやり直してください."):
-    try:
-        while True:
-            print(f"{IMPRESSION}もしくは{PAGE_VIEW}\n|当日値|の{msg}してください")
-            # 1秒待つ
-            time.sleep(1)
-            today_obj = input(">")
-            print(f"{IMPRESSION}もしくは{PAGE_VIEW}\n|前日値|の{msg}してください")
-            # 1秒待つ
-            time.sleep(1)
-            previous_obj = input(">")
+# ======================================
+# クラス定義
+class DATE:
+    @staticmethod
+    def info():
+        TODAY = date.today()
+        PREVIOUS = datetime.datetime.now() - datetime.timedelta(days=1)
+        print(f"(当日):{TODAY.strftime('%Y/%m/%d')}")
+        print(f"(昨日):{PREVIOUS.strftime('%Y/%m/%d')}")
 
-            if today_obj.isdecimal() and previous_obj.isdecimal():
-                today_obj, previous_obj = int(today_obj), int(previous_obj)
+
+# ======================================
+# クラス定義
+class Index:
+    # 初期化
+    def __init__(self, name):
+        self.name = name
+
+    # 名前を取得するメソッド
+    def get_name(self):
+        return self.name
+
+    def set_index(self):
+        while True:
+            try:
+                input_obj = input(">")
+            # 例外処理
+            except KeyboardInterrupt:
+                sys.exit("プログラムを終了します")
+
+            if input_obj.isdecimal():
+                self.input_obj = int(input_obj)
                 break
             else:
-                print(f"再入力してください. {msg}以外が入力されました.")
-                continue
+                print("再入力してください. 整数以外が入力されました.")
+            continue
 
-    # 例外処理
-    except KeyboardInterrupt:
-        sys.exit(f"{info}プログラムを終了します")
+    def get_index(self):
+        return self.input_obj
 
-    return today_obj, previous_obj
+
+# ========================================
+# 1秒待つ
+time.sleep(1)
+# 実行日・昨日の表示
+DATE.info()
+
+# ========================================
+# インスタンス生成
+index_01 = Index(IMPRESSION)
+index_02 = Index(IMPRESSION)
+
+print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
+print(f"|当日値|の{index_01.get_name()}を整数入力してください")
+index_01.set_index()
+print(f"|昨日値|の{index_02.get_name()}を整数入力してください")
+index_02.set_index()
+# 型ヒント
+subtract: int = calc.subtract(index_01.get_index(), index_02.get_index())
+# スペースで5文字中央寄せ
+print(f"差分値: {subtract:^5} 回")
+
+# ========================================
+print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
+index_03 = Index(IMPRESSION)
+index_04 = Index(IMPRESSION)
+print(f"|当日値|の{index_03.get_name()}を整数入力してください")
+index_03.set_index()
+print(f"|昨日値|の{index_04.get_name()}を整数入力してください")
+index_04.set_index()
+
+try:
+    ratio_result: float = calc.ratio(index_03.get_index(), index_04.get_index())
+    # スペースで5文字中央寄せ
+    print(f"前日比: {ratio_result:^5} 倍")
+
+
+# 例外処理 <ゼロ除算>
+except ZeroDivisionError:
+    sys.exit("0で割ることは出来ません. プログラムを終了します")
+
+# 3秒待つ
+time.sleep(3)
+
+
+print(BORDER_LINE.format("<指標集計完了>"))
 
 
 # ========================================
 # 指標結果の分析に関するコード
 # ========================================
-
-
 # 分析用語入力
 def get_analysis(sample):
     try:
@@ -106,47 +151,19 @@ def get_lib_info(func):
     )
 
 
-def get_calc_ratio(today_obj, previous_obj):
-    try:
-        # 型ヒント
-        result: float = calc.ratio(today_obj, previous_obj)
-        # スペースで5文字中央寄せ
-        print(f"前日比: {result:^5} 倍")
-
-        # 例外処理 <ゼロ除算>
-    except ZeroDivisionError:
-        sys.exit("0で割ることは出来ません. プログラムを終了します")
-
-
 # 機能の集約
 def main():
-    # 実行日・昨日の表示
-    DATE.info()
+
     # 3秒待つ
     time.sleep(3)
-    print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
-    today_obj, previous_obj = get_input_obj()
-    # 型ヒント
-    result: int = calc.subtract(today_obj, previous_obj)
-    # スペースで5文字中央寄せ
-    print(f"差分値: {result:^5} 回")
-
-    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
-    today_obj, previous_obj = get_input_obj()
-    get_calc_ratio(today_obj, previous_obj)
-
-    print(BORDER_LINE.format("<指標集計完了>"))
-
-    # 1秒待つ
-    time.sleep(1)
     get_lib_info(get_my_dict)
 
     get_analysis(
         sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
     )
 
-    # 1秒待つ
-    time.sleep(1)
+    # 3秒待つ
+    time.sleep(3)
     print(BORDER_LINE.format("<集計・分析 すべて完了>"))
 
 
