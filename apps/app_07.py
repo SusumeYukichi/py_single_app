@@ -25,6 +25,20 @@ class DATE:
         print(f"(昨日):{PREVIOUS.strftime('%Y/%m/%d')}")
 
 
+# ======================================
+# 空のクラス定義
+class Empty:
+    pass
+
+
+# 空のインスタンス生成
+calc = Empty()
+# 無名関数　前日差分　絶対値表示
+calc.subtract = lambda a, b: abs(a - b)
+# 無名関数　前日比 小数第2位表示
+calc.ratio = lambda a, b: round(a / b, 2)
+
+
 # ========================================
 # 指標値の入力に関するコード
 # ========================================
@@ -53,33 +67,6 @@ def get_input_obj(msg="整数を入力", info="入力をやり直してくださ
         sys.exit(f"{info}プログラムを終了します")
 
     return today_obj, previous_obj
-
-
-# 前日差分の集計
-def get_subtract(func, subtract_func):
-    today_obj, previous_obj = func()
-
-    # 型ヒント
-    result: int = subtract_func(today_obj, previous_obj)
-
-    # スペースで5文字中央寄せ
-    print(f"差分値: {result:^5} 回")
-
-
-# 前日比の集計
-def get_ratio(func, ratio_func, info):
-    try:
-        today_obj, previous_obj = func()
-
-        # 型ヒント
-        result: float = ratio_func(today_obj, previous_obj)
-
-        # スペースで5文字中央寄せ
-        print(f"前日比: {result:^5} 倍")
-
-    # 例外処理 <ゼロ除算>
-    except ZeroDivisionError:
-        sys.exit(f"{info} プログラムを終了します")
 
 
 # ========================================
@@ -119,41 +106,47 @@ def get_lib_info(func):
     )
 
 
-# ========================================
-# 指標集計の関数集約
-def get_index():
-    print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
-    # 無名関数　前日差分　絶対値表示
-    subtract = lambda a, b: abs(a - b)
-    get_subtract(get_input_obj, subtract)
+def get_calc_ratio(today_obj, previous_obj):
+    try:
+        # 型ヒント
+        result: float = calc.ratio(today_obj, previous_obj)
+        # スペースで5文字中央寄せ
+        print(f"前日比: {result:^5} 倍")
 
-    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
-    # 無名関数　前日比 小数第2位表示
-    ratio = lambda a, b: round(a / b, 2)
-    get_ratio(get_input_obj, ratio, info="0で割ることは出来ません.")
+        # 例外処理 <ゼロ除算>
+    except ZeroDivisionError:
+        sys.exit("0で割ることは出来ません. プログラムを終了します")
 
 
 # 機能の集約
 def main():
     # 実行日・昨日の表示
     DATE.info()
-
     # 3秒待つ
     time.sleep(3)
+    print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
+    today_obj, previous_obj = get_input_obj()
+    # 型ヒント
+    result: int = calc.subtract(today_obj, previous_obj)
+    # スペースで5文字中央寄せ
+    print(f"差分値: {result:^5} 回")
 
-    get_index()
+    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
+    today_obj, previous_obj = get_input_obj()
+    get_calc_ratio(today_obj, previous_obj)
+
     print(BORDER_LINE.format("<指標集計完了>"))
 
-    # 3秒待つ
-    time.sleep(3)
+    # 1秒待つ
+    time.sleep(1)
     get_lib_info(get_my_dict)
 
     get_analysis(
         sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
     )
 
-    # 3秒待つ
-    time.sleep(3)
+    # 1秒待つ
+    time.sleep(1)
     print(BORDER_LINE.format("<集計・分析 すべて完了>"))
 
 
