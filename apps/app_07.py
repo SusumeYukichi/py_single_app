@@ -55,10 +55,10 @@ class Index:
         return self.input_obj
 
 
-# ======================================
 # インスタンス生成
 index_01 = Index(IMPRESSION)
 index_02 = Index(IMPRESSION)
+
 
 # 実行日・昨日の表示
 Date.info()
@@ -89,7 +89,6 @@ class Subtract:
         return f"{self.x}"
 
 
-# ======================================
 # インスタンス生成
 x1 = Subtract(index_01.get_index())
 x2 = Subtract(index_02.get_index())
@@ -119,7 +118,6 @@ class Ratio:
         return f"{self.x}"
 
 
-# ======================================
 # インスタンス生成
 x1 = Ratio(index_01.get_index())
 x2 = Ratio(index_02.get_index())
@@ -142,50 +140,49 @@ print(BORDER_LINE.format("<指標集計完了>"))
 # ========================================
 # 指標結果の分析に関するコード
 # ========================================
-# 分析用語入力
-def get_analysis(sample):
-    try:
-        print("要因について記載できます\n記載例:\n", sample)
-        result = input(">")
-        print(f"<主な要因>\n{result}")
+# クラス定義
+class Analysis:
+    # 初期化
+    def __init__(self):
+        self.result = ""
 
-    # 例外処理
-    except KeyboardInterrupt:
-        sys.exit("入力をやり直してください.プログラムを終了します")
+    def get_list(self, word_list):
+        for obj in word_list:
+            print(f"({obj})")
+
+    def get_analysis(self, sample):
+        try:
+            print(f"要因について記載できます.\n{sample}")
+            self.result = input(">")
+            print(f"<主な要因>\n{self.result}")
+            print(BORDER_LINE.format("<分析完了>"))
+        # 例外処理
+        except KeyboardInterrupt:
+            sys.exit("入力をやり直してください.プログラムを終了します")
 
 
-# 分析用語
-def get_my_dict(**kwargs):
-    for key, value in kwargs.items():
-        print(BORDER_LINE.format(key))
-        print(value)
-
-
-# 関数オブジェクト呼び出し
-def get_lib_info(func):
-    print(BORDER_LINE.format("<分析用語>"))
-
-    return func(
-        プラス="倍増・増加・微増",
-        変化なし="同値・横ばい",
-        マイナス="減少・半減・急落",
-        記事要素="見出し・サムネイル・#タグ・人気・急上昇などの集計アルゴリズム",
-        投稿タイミング="投稿日・投稿時間・投稿頻度",
-    )
+# ======================================
+# インスタンス生成
+analysis = Analysis()
 
 
 # 機能の集約
 def main():
-
-    # 3秒待つ
-    time.sleep(3)
-    get_lib_info(get_my_dict)
-
-    get_analysis(
-        sample="倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
+    # 用語リスト取得
+    analysis.get_list(
+        word_list=[
+            "プラス:倍増・増加・微増",
+            "変化なし:同値・横ばい",
+            "マイナス: 減少・半減・急落",
+            "記事要素:見出し・サムネイル・#タグ・人気・急上昇などの集計アルゴリズム",
+            "投稿タイミング:投稿日・投稿時間・投稿頻度",
+        ]
     )
 
-    # 3秒待つ
+    analysis.get_analysis(
+        sample="記載例:倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
+    )
+
     time.sleep(3)
     print(BORDER_LINE.format("<集計・分析 すべて完了>"))
 
