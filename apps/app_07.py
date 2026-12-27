@@ -15,22 +15,8 @@ BORDER_LINE: Final[str] = "***{0}***"
 
 
 # ======================================
-# 空のクラス定義
-class Empty:
-    pass
-
-
-# 空のインスタンス生成
-calc = Empty()
-# 無名関数　前日差分　絶対値表示
-calc.subtract = lambda a, b: abs(a - b)
-# 無名関数　前日比 小数第2位表示
-calc.ratio = lambda a, b: round(a / b, 2)
-
-
-# ======================================
 # クラス定義
-class DATE:
+class Date:
     @staticmethod
     def info():
         TODAY = date.today()
@@ -69,49 +55,86 @@ class Index:
         return self.input_obj
 
 
-# ========================================
-# 1秒待つ
-time.sleep(1)
-# 実行日・昨日の表示
-DATE.info()
-
-# ========================================
+# ======================================
 # インスタンス生成
 index_01 = Index(IMPRESSION)
 index_02 = Index(IMPRESSION)
 
-print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
+# 実行日・昨日の表示
+Date.info()
 print(f"|当日値|の{index_01.get_name()}を整数入力してください")
 index_01.set_index()
 print(f"|昨日値|の{index_02.get_name()}を整数入力してください")
+# 3秒待つ
+time.sleep(3)
 index_02.set_index()
-# 型ヒント
-subtract: int = calc.subtract(index_01.get_index(), index_02.get_index())
-# スペースで5文字中央寄せ
-print(f"差分値: {subtract:^5} 回")
 
-# ========================================
-print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
-index_03 = Index(IMPRESSION)
-index_04 = Index(IMPRESSION)
-print(f"|当日値|の{index_03.get_name()}を整数入力してください")
-index_03.set_index()
-print(f"|昨日値|の{index_04.get_name()}を整数入力してください")
-index_04.set_index()
+
+# ======================================
+# クラス定義
+class Subtract:
+    # 初期化
+    def __init__(self, x):
+        self.x = x
+
+    # 引き算
+    def __sub__(self, other):
+
+        obj = self.x - other.x
+
+        return Subtract(obj)
+
+    # 文字列調整
+    def __str__(self):
+        return f"{self.x}"
+
+
+# ======================================
+# インスタンス生成
+x1 = Subtract(index_01.get_index())
+x2 = Subtract(index_02.get_index())
+
+# 当日-前日
+print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
+subtract = x1 - x2
+print(f"差分値: {subtract} 回")
+
+
+# ======================================
+# クラス定義
+class Ratio:
+    # 初期化
+    def __init__(self, x):
+        self.x = x
+
+    # 実数を返す
+    def __truediv__(self, other):
+
+        obj = self.x / other.x
+
+        return Ratio(obj)
+
+    # 文字列調整
+    def __str__(self):
+        return f"{self.x}"
+
+
+# ======================================
+# インスタンス生成
+x1 = Ratio(index_01.get_index())
+x2 = Ratio(index_02.get_index())
+
 
 try:
-    ratio_result: float = calc.ratio(index_03.get_index(), index_04.get_index())
-    # スペースで5文字中央寄せ
-    print(f"前日比: {ratio_result:^5} 倍")
+    # 当日/前日
+    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
 
+    ratio_obj = x1 / x2
+    print(f"前日比: {ratio_obj} 倍")
 
 # 例外処理 <ゼロ除算>
 except ZeroDivisionError:
-    sys.exit("0で割ることは出来ません. プログラムを終了します")
-
-# 3秒待つ
-time.sleep(3)
-
+    pass
 
 print(BORDER_LINE.format("<指標集計完了>"))
 
