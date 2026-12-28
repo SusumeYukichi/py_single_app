@@ -8,7 +8,7 @@ from typing import Final
 
 # ======================================
 # 区切線
-BORDER_LINE: Final[str] = "=" * 30
+BORDER_LINE: Final[str] = "***{0}***"
 
 # 当日
 TODAY: Final[str] = datetime.datetime.now().strftime("%Y/%m/%d")
@@ -18,7 +18,7 @@ FILE_PATH = Path(__file__).parent / "db.sqlite"
 
 # 出力先パス
 OUT_FOLDER = Path(__file__).parent / "search_file"
-# ======================================
+
 # 'sqlite3.Connection' 取得
 conn = sqlite3.connect(FILE_PATH, isolation_level=None)
 
@@ -34,62 +34,62 @@ conn.execute(
     """
 )
 
+# 追加したい用語リスト
+word_list = [
+    ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
+    ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
+    ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
+]
 
-# ========================================
+
+# ======================================
 # クラス定義
-class AddList:
+class Search_File:
+    # 初期化
     def __init__(self):
+        OUT_FOLDER.mkdir(exist_ok=True)
+        print(BORDER_LINE.format("<フォルダ作成完了>"))
+        print(f"用語検索日:{TODAY}")
         self.new_list = []
 
-    # 用語の検索とリスト生成
-    def get_search_list(self):
+    # 共通項目生成
+    def set_list(self):
         self.new_list.append(f"用語検索日:{TODAY}")
         self.new_list.append("検索リスト:Google/Youtube")
-        self.new_list.append(BORDER_LINE)
+        self.new_list.append("===============")
 
+    # 用語検索リスト生成
+    def set_search_list(self):
         for row in conn.execute("SELECT * FROM my_words"):
             self.new_list.append(f'"{row[1]}" "{row[2]}"')
             self.new_list.append(f"{row[2]} filetype:pdf")
-            self.new_list.append(BORDER_LINE)
+            self.new_list.append("===============")
             self.new_list.append(f"【初心者向け】{row[2]}")
             self.new_list.append(f"【要約】{row[2]}")
-            self.new_list.append(BORDER_LINE)
+            self.new_list.append("===============")
 
-        self.new_list.append("情報整理・補足事項:")
-        self.new_list.append("URL:")
+    # 補足項目生成
+    def set_other(self):
+        self.new_list.append("***情報整理・補足事項***")
+        self.new_list.append("***URL***")
 
+    # 検索リスト取得
+    def get_search_list(self):
         return self.new_list
 
 
 # ========================================
-# 用語登録
-def db_insert(word_list):
-    try:
-        i = 0
-        for i, word in enumerate(word_list):
-            conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
-            print(f"{i + 1}. 用語登録完了")
-
-        # 例外処理
-    except sqlite3.IntegrityError:
-        pass
-
-
-# ========================================
+# 登録用語参照・検索リスト作成・保存処理
 def get_save_obj():
     # インスタンス生成
-    list_01 = AddList()
+    s1 = Search_File()
+    s1.set_list()
+    s1.set_search_list()
+    s1.set_other()
+    new_list = s1.get_search_list()
+    save_obj = "\n".join(new_list)
 
-    search_list = list_01.get_search_list()
-
-    save_obj = "\n".join(search_list)
-
-    return save_obj
-
-
-# ========================================
-# 保存処理
-def write_file(save_obj):
+    # 保存処理
     with open(OUT_FOLDER.joinpath("search.txt"), "w", encoding="utf-8") as file:
         file.write(save_obj)
 
@@ -97,39 +97,23 @@ def write_file(save_obj):
 # ========================================
 # 機能の集約
 def main():
-    print(f"用語検索日:{TODAY}")
-
     # 用語登録
-    db_insert(
-        word_list=[
-            ("2026-11-29", "artificial intelligence", "人工知能", "インターネット"),
-            ("2026-11-29", "mindfulness", "マインドフルネス", "ビジネス書"),
-            ("2026-11-29", "-", "ペンフィールド情調オルガン", "小説"),
-        ]
-    )
+    try:
+        for word in word_list:
+            conn.execute("INSERT INTO my_words VALUES (?,?,?,?)", word)
 
-    # リスト生成
-    save_obj = get_save_obj()
+    # 例外処理
+    except sqlite3.IntegrityError:
+        pass
 
-    # フォルダ作成
-    OUT_FOLDER.mkdir(exist_ok=True)
-    write_file(save_obj)
+    print(BORDER_LINE.format("用語登録完了"))
 
-    for row in conn.execute("SELECT * FROM my_words"):
-        print(f"用語:{row[1]} | {row[2]}")
-
+    get_save_obj()
     conn.close()
-    sys.exit(f"{BORDER_LINE}\nデータベース接続終了\n{BORDER_LINE}")
+    print(BORDER_LINE.format("データベース接続終了"))
+    sys.exit()
 
 
 # ========================================
 # プログラム実行
 main()
-
-# ========================================
-# データベース実装目的
-"""
-1.ブラウザや動画サイトから正確な検索結果を得たい.
-2.用語を参照しながら文脈に合った正確な文章を書きたい.
-3.関心のある書籍・解説動画の用語も整理したい.
-"""
