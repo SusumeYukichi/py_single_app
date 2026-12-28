@@ -12,76 +12,56 @@ BORDER_LINE: Final[str] = "***{0}***"
 
 
 # ======================================
-# オブジェクト取得
-def get_search_obj(name="<テキスト選択>"):
-    search_obj = pyperclip.paste()
+# クラス定義
+class Paste:
+    # 初期化
+    def __init__(self):
+        self.paste_obj = pyperclip.paste()
 
-    if search_obj == "":
-        info = f"{name}が必要です プログラムを終了します"
-        sys.exit(info)
+    # オブジェクト取得
+    def get_paste_obj(self):
+        self.search_obj = pyperclip.paste()
+        if self.search_obj == "":
+            sys.exit("<テキスト選択が必要です プログラムを終了します")
 
-    return search_obj
+    # オブジェクトの正規表現検索
+    def get_match_obj(self):
 
+        # 正規表現
+        pattern_obj = re.compile(
+            r"""
+            [a-zA-Z]+ # 1文字以上の英文字
+            """,
+            re.VERBOSE,
+        )
 
-# ========================================
-# オブジェクトの正規表現検索
-def get_match_obj(search_obj, name):
+        self.match_obj = pattern_obj.findall(self.search_obj)
+        if not self.match_obj:
+            print("検索該当なし.")
 
-    # 正規表現
-    pattern_obj = re.compile(
-        r"""
-        [a-zA-Z]+ # 1文字以上の英文字
-        """,
-        re.VERBOSE,
-    )
+    # 重複削除とソート実施
+    def get_set_obj(self):
+        self.set_obj = set(self.match_obj)
+        # A-Z順にソート
+        self.sort_obj = sorted(self.set_obj)
 
-    match_obj = pattern_obj.findall(search_obj)
-
-    if not match_obj:
-        info = f"{name} 無し プログラムを終了します"
-        sys.exit(f"{info}")
-
-    return match_obj
-
-
-# ========================================
-# 検索結果
-def get_match_list():
-    search_obj = get_search_obj()
-    match_list = get_match_obj(search_obj, name="<検索該当>")
-    return match_list
-
-
-# ========================================
-# set型生成
-def get_set_obj(match_obj):
-    set_obj = set(match_obj)
-    return set_obj
-
-
-# ========================================
-# A-Z順にソート
-def get_sort_obj(set_obj):
-    sort_obj = sorted(set_obj)
-    return sort_obj
-
-
-# ========================================
-# 重複削除とソート実施
-def get_it_obj(match_list):
-    set_obj = get_set_obj(match_list)
-    sort_obj = get_sort_obj(set_obj)
-    return sort_obj
+    # クリップボード貼付処理
+    def get_copy_obj(self, name="<キーワード一覧>:"):
+        # 文字型変換
+        self.copy_obj_01 = name + "\n" + " / ".join(self.sort_obj)
+        pyperclip.copy(self.copy_obj_01)
+        print(BORDER_LINE.format("<IT用語 貼付可能 重複削除済>"))
+        print(self.copy_obj_01)
 
 
 # ========================================
 # 機能の集約
 def main():
-    match_list = get_match_list()
-    sort_obj = get_it_obj(match_list)
-    print(BORDER_LINE.format("<IT用語 貼付可能 重複削除済>"))
-    pyperclip.copy(sort_obj)
-    print(sort_obj)
+    p1 = Paste()
+    p1.get_paste_obj()
+    p1.get_match_obj()
+    p1.get_set_obj()
+    p1.get_copy_obj(name="<キーワード一覧>:")
 
 
 # ========================================
@@ -103,9 +83,4 @@ main()
 ･Git：ソースコードなどの変更履歴を管理する分散型バージョン管理システム。
 ･Docker：アプリケーションをコンテナとして実行・管理するための技術。
 ･Flask：PythonでWebアプリケーションを構築するための軽量フレームワーク。
-"""
-
-"""
-# 取得結果
-['API', 'DBMS', 'DNS', 'Docker', 'Flask', 'Git', 'HTTP', 'HTTPS', 'IP', 'Python', 'SQL', 'TLS', 'Web']
 """
