@@ -32,10 +32,7 @@ class Index:
     def __init__(self, name):
         self.name = name
 
-    # 名前を取得するメソッド
-    def get_name(self):
-        return self.name
-
+    @property
     def set_index(self):
         while True:
             try:
@@ -51,23 +48,12 @@ class Index:
                 print("再入力してください. 整数以外が入力されました.")
             continue
 
-    def get_index(self):
         return self.input_obj
 
 
 # インスタンス生成
-index_01 = Index(IMPRESSION)
-index_02 = Index(IMPRESSION)
-
-
-# 実行日・昨日の表示
-Date.info()
-print(f"|当日値|の{index_01.get_name()}を整数入力してください")
-index_01.set_index()
-print(f"|昨日値|の{index_02.get_name()}を整数入力してください")
-# 3秒待つ
-time.sleep(3)
-index_02.set_index()
+i1 = Index(IMPRESSION)
+i2 = Index(IMPRESSION)
 
 
 # ======================================
@@ -89,16 +75,6 @@ class Subtract:
         return f"{self.x}"
 
 
-# インスタンス生成
-x1 = Subtract(index_01.get_index())
-x2 = Subtract(index_02.get_index())
-
-# 当日-前日
-print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
-subtract = x1 - x2
-print(f"差分値: {subtract} 回")
-
-
 # ======================================
 # クラス定義
 class Ratio:
@@ -118,28 +94,7 @@ class Ratio:
         return f"{self.x}"
 
 
-# インスタンス生成
-x1 = Ratio(index_01.get_index())
-x2 = Ratio(index_02.get_index())
-
-
-try:
-    # 当日/前日
-    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
-
-    ratio_obj = x1 / x2
-    print(f"前日比: {ratio_obj} 倍")
-
-# 例外処理 <ゼロ除算>
-except ZeroDivisionError:
-    pass
-
-print(BORDER_LINE.format("<指標集計完了>"))
-
-
-# ========================================
-# 指標結果の分析に関するコード
-# ========================================
+# ======================================
 # クラス定義
 class Analysis:
     word = [
@@ -164,9 +119,39 @@ class Analysis:
         except KeyboardInterrupt:
             sys.exit("入力をやり直してください.プログラムを終了します")
 
+    @property
     def get_analysis(self):
-        print(BORDER_LINE.format("<主な要因>"))
-        print(self.result)
+        return self.result
+
+
+# ======================================
+# 差分値集計
+def get_subtract():
+    print(BORDER_LINE.format("<差分値 当日-前日> 集計"))
+    print(f"{i1.name} |当日値| 整数入力してください")
+    x1 = Subtract(i1.set_index)
+    print(f"{i2.name} |昨日値| 整数入力してください")
+    x2 = Subtract(i2.set_index)
+    subtract = x1 - x2
+    print(f"差分値: {subtract} 回")
+
+
+# ======================================
+# 当日/前日
+def get_ratio():
+    print(BORDER_LINE.format("<前日比 当日/前日> 集計"))
+    print(f"{i1.name} |当日値| 整数入力してください")
+    x1 = Ratio(i1.set_index)
+    print(f"{i2.name} |昨日値| 整数入力してください")
+    x2 = Ratio(i2.set_index)
+
+    try:
+        ratio_obj = x1 / x2
+        print(f"前日比: {ratio_obj} 倍")
+
+    # 例外処理 <ゼロ除算>
+    except ZeroDivisionError:
+        pass
 
 
 # ======================================
@@ -177,11 +162,20 @@ def index_analysis():
     # 用語リスト取得
     print(f"***<用語リスト>***\n{a[0]}\n{a[1]}\n{a[2]}\n{a[3]}\n{a[4]}\n")
     a.set_analysis(msg="要因について記載できます")
-    a.get_analysis()
+    print(BORDER_LINE.format("<主な要因>"))
+    print(a.get_analysis)
 
 
 # 機能の集約
 def main():
+    Date.info()
+    get_subtract()
+    # 3秒待つ
+    time.sleep(3)
+    get_ratio()
+    # 3秒待つ
+    time.sleep(3)
+    print(BORDER_LINE.format("<指標集計完了>"))
     index_analysis()
     time.sleep(3)
     print(BORDER_LINE.format("<集計・分析 すべて完了>"))
