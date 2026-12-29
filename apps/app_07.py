@@ -142,47 +142,47 @@ print(BORDER_LINE.format("<指標集計完了>"))
 # ========================================
 # クラス定義
 class Analysis:
-    # 初期化
-    def __init__(self):
-        self.result = ""
+    word = [
+        "プラス:倍増・増加・微増",
+        "変化なし:同値・横ばい",
+        "マイナス: 減少・半減・急落",
+        "記事要素:見出し・サムネイル・#タグ・人気・急上昇などの集計アルゴリズム",
+        "投稿タイミング:投稿日・投稿時間・投稿頻度",
+        "倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
+    ]
 
-    def get_list(self, word_list):
-        for obj in word_list:
-            print(f"({obj})")
+    def __getitem__(self, key):
+        w = int(key)
+        return self.word[w]
 
-    def get_analysis(self, sample):
+    def set_analysis(self, msg):
         try:
-            print(f"要因について記載できます.\n{sample}")
+            print(f"{msg}\n記載例:{Analysis.word[-1]}")
             self.result = input(">")
-            print(f"<主な要因>\n{self.result}")
-            print(BORDER_LINE.format("<分析完了>"))
+
         # 例外処理
         except KeyboardInterrupt:
             sys.exit("入力をやり直してください.プログラムを終了します")
 
+    def get_analysis(self):
+        print(BORDER_LINE.format("<主な要因>"))
+        print(self.result)
+
 
 # ======================================
-# インスタンス生成
-analysis = Analysis()
+# 用語分析機能
+def index_analysis():
+    # インスタンス生成
+    a = Analysis()
+    # 用語リスト取得
+    print(f"***<用語リスト>***\n{a[0]}\n{a[1]}\n{a[2]}\n{a[3]}\n{a[4]}\n")
+    a.set_analysis(msg="要因について記載できます")
+    a.get_analysis()
 
 
 # 機能の集約
 def main():
-    # 用語リスト取得
-    analysis.get_list(
-        word_list=[
-            "プラス:倍増・増加・微増",
-            "変化なし:同値・横ばい",
-            "マイナス: 減少・半減・急落",
-            "記事要素:見出し・サムネイル・#タグ・人気・急上昇などの集計アルゴリズム",
-            "投稿タイミング:投稿日・投稿時間・投稿頻度",
-        ]
-    )
-
-    analysis.get_analysis(
-        sample="記載例:倍増したのは人気・急上昇などの集計アルゴリズムが考えられる.",
-    )
-
+    index_analysis()
     time.sleep(3)
     print(BORDER_LINE.format("<集計・分析 すべて完了>"))
 
