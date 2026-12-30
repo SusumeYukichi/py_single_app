@@ -49,17 +49,12 @@ class Search_File:
     def __init__(self):
         OUT_FOLDER.mkdir(exist_ok=True)
         print(BORDER_LINE.format("<フォルダ作成完了>"))
-        print(f"用語検索日:{TODAY}")
         self.new_list = []
 
-    # 共通項目生成
-    def set_list(self):
-        self.new_list.append(f"用語検索日:{TODAY}")
-        self.new_list.append("検索リスト:Google/Youtube")
-        self.new_list.append("===============")
-
     # 用語検索リスト生成
-    def set_search_list(self):
+    @property
+    def get_search_list(self):
+        self.new_list.append(f"検索日 {TODAY}  検索参照リスト")
         for row in conn.execute("SELECT * FROM my_words"):
             self.new_list.append(f'"{row[1]}" "{row[2]}"')
             self.new_list.append(f"{row[2]} filetype:pdf")
@@ -67,14 +62,8 @@ class Search_File:
             self.new_list.append(f"【初心者向け】{row[2]}")
             self.new_list.append(f"【要約】{row[2]}")
             self.new_list.append("===============")
+        self.new_list.append("***情報整理・補足事項(URL)***")
 
-    # 補足項目生成
-    def set_other(self):
-        self.new_list.append("***情報整理・補足事項***")
-        self.new_list.append("***URL***")
-
-    # 検索リスト取得
-    def get_search_list(self):
         return self.new_list
 
 
@@ -83,15 +72,9 @@ class Search_File:
 def get_save_obj():
     # インスタンス生成
     s1 = Search_File()
-    s1.set_list()
-    s1.set_search_list()
-    s1.set_other()
-    new_list = s1.get_search_list()
-    save_obj = "\n".join(new_list)
 
-    # 保存処理
     with open(OUT_FOLDER.joinpath("search.txt"), "w", encoding="utf-8") as file:
-        file.write(save_obj)
+        file.write("\n".join(s1.get_search_list))
 
 
 # ========================================
