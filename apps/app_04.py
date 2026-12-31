@@ -1,16 +1,12 @@
 import sys
 import webbrowser
 from datetime import date
-
-# 型ヒントの宣言
 from typing import Final
 
 # 区切線
 BORDER_LINE: Final[str] = "***{0}***"
 
 
-# ======================================
-# クラス定義
 class Date:
     @staticmethod
     def info():
@@ -18,13 +14,11 @@ class Date:
         print(f"(当日):{TODAY.strftime('%Y/%m/%d')}")
 
 
-# ======================================
-# クラス定義
 class Article:
-    # 初期化
     def __init__(self, year="2026"):
         self.year = year
         self.new_list = []
+        Date.info()
 
     # 投稿日の入力
     def get_head_obj(self):
@@ -61,14 +55,12 @@ class Article:
         print(BORDER_LINE.format("<記事見出し>"))
         print(self.head_obj)
 
-    # テンプレートの本文取得 (辞書型)
     @staticmethod
     def get_tmp_content(**kwargs):
         print(BORDER_LINE.format("<本文>"))
         for key, value in kwargs.items():
             print(f"<{key}>:\n{value}")
 
-    # 該当URL起動確認
     @staticmethod
     def get_my_url(**kwargs):
         print(BORDER_LINE.format("<URL>"))
@@ -80,7 +72,6 @@ class Article:
             else:
                 print("該当のURLがありません.")
 
-    # #タグ形式として取得
     @staticmethod
     def get_tag_list(*args):
         print(BORDER_LINE.format("<#タグ>"))
@@ -89,15 +80,11 @@ class Article:
             print(tag)
 
 
-# ========================================
-# 機能の集約
 def main():
-    # 実行日の表示
-    Date.info()
-
     a1 = Article(year="2026")
     a1.get_head_obj()
 
+    # 本文取得
     Article.get_tmp_content(
         結論="[Python3]の[コード整理]を行いました.",
         実施="詳細:クラス再定義 | オブジェクト名称整理",
@@ -106,10 +93,12 @@ def main():
         今後="効率化や自動化に繋がるアプリが完了出来次第\n順次公開を続けていきます.",
     )
 
+    # 該当URL取得
     Article.get_my_url(
         Py_app="https://github.com/SusumeYukichi/py_single_app",
     )
 
+    # #タグ取得
     Article.get_tag_list(
         "python3",
         "プログラミング学習記録",
@@ -121,6 +110,5 @@ def main():
     print(BORDER_LINE.format("すべて取得完了 <記事見出し・本文・URL・#タグ>"))
 
 
-# ========================================
 # プログラム実行
 main()

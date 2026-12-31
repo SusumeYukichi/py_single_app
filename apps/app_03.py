@@ -3,13 +3,10 @@ import json
 import re
 import sys
 from pathlib import Path
-
-# 型ヒントの宣言
 from typing import Final
 
 import pyperclip
 
-# ======================================
 # 区切線
 BORDER_LINE: Final[str] = "***{0}***"
 
@@ -19,11 +16,16 @@ OUT_FOLDER = Path(__file__).parent / "my_word"
 # クリップボードオブジェクト
 PASTE_OBJ = pyperclip.paste()
 
+# 正規表現
+pattern_obj = re.compile(
+    r"""
+    [a-zA-Z]+ # 1文字以上の英文字
+    """,
+    re.VERBOSE,
+)
 
-# ======================================
-# クラス定義
+
 class Paste:
-    # 初期化
     def __init__(self, paste_obj):
         OUT_FOLDER.mkdir(exist_ok=True)
         print(BORDER_LINE.format("<フォルダ作成完了>"))
@@ -31,15 +33,6 @@ class Paste:
 
     # 英文字抽出
     def get_match_obj(self):
-
-        # 正規表現
-        pattern_obj = re.compile(
-            r"""
-            [a-zA-Z]+ # 1文字以上の英文字
-            """,
-            re.VERBOSE,
-        )
-
         self.match_obj = pattern_obj.findall(self.paste_obj)
 
         # 英文字がクリップボードに存在しない場合は，処理終了
@@ -76,8 +69,6 @@ class Paste:
             print(BORDER_LINE.format("<csvファイル保存完了>"))
 
 
-# ========================================
-# 機能の集約
 def main():
     if PASTE_OBJ == "":
         sys.exit("<テキスト選択が必要です プログラムを終了します")
@@ -89,14 +80,10 @@ def main():
     p1.save_json()
 
 
-# ========================================
 # プログラム実行
 main()
 
-# ======================================
-# テキストサンプル-1
-# ======================================
-
+# テキストサンプル
 """
 ･API：ソフトウェア同士が機能やデータをやり取りする仕組み。
 ･HTTP：Webブラウザとサーバー間で通信するためのプロトコル。

@@ -1,9 +1,6 @@
 from pathlib import Path
-
-# 型ヒントの宣言
 from typing import Final
 
-# ======================================
 # 区切線
 BORDER_LINE: Final[str] = "***{0}***"
 
@@ -14,14 +11,12 @@ FILE_PATH = Path(__file__).parent / "sample.txt"
 OUT_FOLDER = Path(__file__).parent / "output"
 
 
-# ======================================
-# クラス定義
 class File:
-    # ファイル情報取得 ファイル情報 行数・1行あたりの文字数
     @staticmethod
     def info():
         try:
             with open(FILE_PATH, mode="r", encoding="utf-8") as f:
+                print(BORDER_LINE.format("<行数・1行あたりの文字数 表示開始>"))
                 for i, line in enumerate(f):
                     # 末尾に改行がある場合,削除
                     if line.endswith("\n"):
@@ -47,10 +42,10 @@ class File:
         return self.read_obj
 
 
-# ======================================
-# クラス定義
 class Text:
     def __init__(self):
+        OUT_FOLDER.mkdir(exist_ok=True)
+        print(BORDER_LINE.format("<フォルダ作成実施>"))
         self.new_list = []
 
     # list型生成
@@ -81,15 +76,8 @@ class Text:
             file.write(self.save_obj)
 
 
-# ========================================
-# プログラム実行結果
 def get_save_obj():
-    print(BORDER_LINE.format("<フォルダ作成実施>"))
-    OUT_FOLDER.mkdir(exist_ok=True)
-    print(BORDER_LINE.format("<行数・1行あたりの文字数 表示開始>"))
     File.info()
-
-    # インスタンス生成
     f1 = File()
     read_obj = f1.read_file()
     t1 = Text()
@@ -99,12 +87,9 @@ def get_save_obj():
     print(BORDER_LINE.format("<ファイル出力処理完了>"))
 
 
-# ========================================
-# 機能の集約
 def main():
     get_save_obj()
 
 
-# ========================================
 # プログラム実行
 main()
